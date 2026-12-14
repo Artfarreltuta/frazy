@@ -683,7 +683,7 @@
   }
 
   // ---------- Запуск ----------
-  const APP_VERSION = '1.1.0';
+  const APP_VERSION = '1.1.1';
   async function boot() {
     setupTelegram();
     for (const file of ['data/starter.json', 'data/tatoeba.json']) {
