@@ -631,6 +631,9 @@
         } }, 'Восстановить')),
 
       h('h2', null, 'О приложении'),
+      h('div', { class: 'row' },
+        h('button', { onclick: () => showIntro() }, 'Как пользоваться'),
+        h('button', { onclick: () => showNews('0') }, 'Что нового')),
       h('p', { class: 'muted small' }, 'Колоды по ситуациям написаны для этого приложения. Алгоритм повторений: ts-fsrs (лицензия MIT). Нейросетевой голос: Kokoro-82M (лицензия Apache 2.0). Фразы из базы Tatoeba (tatoeba.org) и сборника manythings.org/anki распространяются по лицензии CC BY 2.0 FR.'),
       h('p', { class: 'muted small' }, 'Версия ' + APP_VERSION));
   }
@@ -796,7 +799,65 @@
   }
 
   // ---------- Запуск ----------
-  const APP_VERSION = '1.3.0';
+  const APP_VERSION = '1.3.1';
+  // ---------- Инструкция и «Что нового» ----------
+  // При каждой новой функции добавляй запись в начало WHATS_NEW и поднимай APP_VERSION (см. CLAUDE.md).
+  const WHATS_NEW = [
+    { v: '1.3.0', items: [
+      'Фразы Tatoeba теперь в трёх колодах по уровням: примерно A1, A2 и A2–B1. Внутри колоды фразы идут от простых к сложным.',
+      'Сразу включён только первый уровень. Следующие включай во вкладке «Колоды», когда станет легко.',
+      'Фразы, которые ты уже начал учить, продолжают повторяться, даже если их уровень выключен.',
+      'При первом открытии появилась короткая инструкция. Открыть её снова: Настройки → «Как пользоваться».'
+    ] }
+  ];
+  const INTRO = [
+    { e: '👋', t: 'Привет! Это «Фразы»', p: ['Здесь учат английский целыми фразами, которые нужны в жизни: в кафе, в такси, у врача, в разговоре с клиентом.', 'Каждый день: немного новых фраз и повторение старых. Хватает 10–15 минут.'] },
+    { e: '🗣️', t: 'Как заниматься', p: ['Видишь фразу по-русски. Скажи её вслух по-английски, даже если не уверен.', 'Нажми на карточку, сравни с ответом и послушай голос. Повтори фразу вслух вслед за ним.'] },
+    { e: '✅', t: 'Честно оцени себя', p: ['«Снова»: не вспомнил. «Трудно»: вспомнил с трудом. «Хорошо»: вспомнил. «Легко»: сразу.', 'По оценке приложение само решает, когда показать фразу снова: трудные чаще, лёгкие реже.'] },
+    { e: '🗂️', t: 'Колоды и уровни', p: ['Во вкладке «Колоды» включай нужные ситуации и уровни сложности. Там же поиск по всем фразам.', 'Во вкладке «Добавить» можно записать свои фразы. Звук и скорость голоса меняются в «Настройках».'] },
+    { e: '☁️', t: 'Прогресс сохраняется', p: ['В Телеграме прогресс хранится в твоём аккаунте: можно удалить чат с ботом, вернуться и продолжить.', 'В браузере прогресс живёт на этом устройстве. Резервную копию можно сохранить в «Настройках».'] }
+  ];
+  function verNum(v) { return String(v || '0').split('.').reduce((a, x) => a * 1000 + (+x || 0), 0); }
+  function closeModal() { document.querySelectorAll('.modal').forEach(m => m.remove()); }
+  function modal(content) {
+    closeModal();
+    const m = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' }, h('div', { class: 'sheet' }, content));
+    document.body.append(m);
+    return m;
+  }
+  function showIntro(onDone) {
+    let i = 0;
+    const finish = () => { closeModal(); if (onDone) onDone(); };
+    const render = () => {
+      const sl = INTRO[i]; const last = i === INTRO.length - 1;
+      modal([
+        h('div', { class: 'm-top' }, h('span', { class: 'm-step' }, (i + 1) + ' из ' + INTRO.length),
+          last ? null : h('button', { class: 'btn-ghost', onclick: finish }, 'Пропустить')),
+        h('div', { class: 'm-emoji' }, sl.e), h('h2', null, sl.t), sl.p.map(t => h('p', null, t)),
+        h('div', { class: 'dots' }, INTRO.map((_, k) => h('i', { class: k === i ? 'on' : '' }))),
+        h('div', { class: 'row' },
+          i > 0 ? h('button', { onclick: () => { i--; render(); } }, 'Назад') : null,
+          h('button', { class: 'btn-main', onclick: () => { if (last) finish(); else { i++; render(); } } }, last ? 'Начать' : 'Дальше'))
+      ]);
+    };
+    render();
+  }
+  function showNews(since, onDone) {
+    const list = WHATS_NEW.filter(n => verNum(n.v) > verNum(since));
+    if (!list.length) { if (onDone) onDone(); return; }
+    modal([
+      h('div', { class: 'm-emoji' }, '✨'), h('h2', null, 'Что нового'),
+      list.map(n => [h('p', { class: 'muted small' }, 'Версия ' + n.v), h('ul', { class: 'news' }, n.items.map(t => h('li', null, t)))]),
+      h('button', { class: 'btn-main', onclick: () => { closeModal(); if (onDone) onDone(); } }, 'Понятно')
+    ]);
+  }
+  function maybeShowGuide() {
+    const latest = WHATS_NEW.length ? WHATS_NEW[0].v : APP_VERSION;
+    const mark = () => { settings.intro = 1; settings.seenNews = latest; saveSettings(); };
+    if (!settings.intro) showIntro(mark);
+    else if (verNum(settings.seenNews) < verNum(latest)) showNews(settings.seenNews || '1.2.0', mark);
+  }
+
   // 1.3: шесть частей Tatoeba заменили три колоды по уровням (id фраз те же, прогресс не трогаем)
   function migrateLevels() {
     if (settings.lvl) return;
@@ -825,6 +886,7 @@
     catch (e) { if (tg) toast('Не удалось связаться с облаком Телеграма, прогресс пока только на устройстве'); }
     migrateLevels();
     setTab('home');
+    maybeShowGuide();
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }

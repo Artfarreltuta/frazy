@@ -192,3 +192,17 @@ body.studying .toast { bottom: calc(110px + env(safe-area-inset-bottom)); }
 .tab.active .ti { background: var(--accent); color: var(--accent-text); }
 body.studying .tabs { display: none; }
 body.studying { padding-bottom: env(safe-area-inset-bottom); }
+
+/* Инструкция и «Что нового» */
+.modal { position: fixed; inset: 0; z-index: 20; background: rgba(10,12,8,.55); display: flex; align-items: flex-end; justify-content: center; padding: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.modal .sheet { background: var(--card); color: var(--text); border-radius: 26px; padding: 20px; width: 100%; max-width: 520px; max-height: 88vh; overflow: auto; }
+.modal h2 { margin: 6px 0 10px; font-size: 24px; }
+.modal p { line-height: 1.45; margin: 0 0 10px; }
+.m-top { display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
+.m-step { color: var(--muted); font-size: 14px; }
+.m-emoji { font-size: 48px; line-height: 1.1; margin-top: 4px; }
+.dots { display: flex; gap: 6px; justify-content: center; margin: 14px 0; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); width: 22px; border-radius: 6px; }
+.news { margin: 0 0 14px; padding-left: 20px; line-height: 1.45; }
+.news li { margin-bottom: 8px; }
