@@ -19,6 +19,7 @@
   --grade-text: #131510;
   --radius: 20px;
   --shadow: 0 1px 2px rgba(20, 24, 10, .06), 0 6px 20px rgba(20, 24, 10, .06);
+  --snow: #a9bccd;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -31,6 +32,7 @@
     --accent-ink: #c6f000;
     --hero: #1e2318;
     --shadow: none;
+    --snow: rgba(235, 242, 250, .85);
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -252,3 +254,18 @@ body.studying { padding-bottom: env(safe-area-inset-bottom); }
 .lvl-opt b { display: block; font-size: 17px; }
 .lvl-opt small { color: var(--muted); font-size: 14px; }
 .lvl-opt.on { border: 2px solid var(--accent); }
+
+/* Сезонное оформление (версия 1.8): снежинки за карточками и шапка над названием */
+#app { position: relative; z-index: 1; }
+#snow { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+body.studying #snow { display: none; }
+#snow i { position: absolute; top: -24px; animation: snow-fall linear infinite; will-change: transform; }
+#snow b { display: block; border-radius: 50%; background: var(--snow); animation: snow-sway ease-in-out infinite alternate; }
+#snow b.star { background: none; color: var(--snow); line-height: 1; border-radius: 0; }
+@keyframes snow-fall { to { transform: translateY(calc(100vh + 48px)); } }
+@keyframes snow-sway { from { transform: translateX(-10px); } to { transform: translateX(10px); } }
+h1.brand { position: relative; display: inline-block; }
+h1.brand .hat { display: none; position: absolute; left: -9px; top: -15px; width: 31px; transform: rotate(-22deg); pointer-events: none; }
+h1.brand .hat svg { display: block; width: 100%; height: auto; }
+body.holiday h1.brand .hat { display: block; }
+@media (prefers-reduced-motion: reduce) { #snow { display: none; } }

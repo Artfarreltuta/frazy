@@ -258,7 +258,45 @@
     const b = e.target.closest('.tab'); if (b) setTab(b.dataset.tab);
   });
 
+  // ---------- Сезонное оформление (по дате на телефоне) ----------
+  // Зима (декабрь–февраль): снежинки. С 1 декабря по 15 января ещё новогодняя шапка над названием.
+  // Весной и летом ничего. Выключается в Настройках → «Оформление».
+  function season(d = new Date()) {
+    const m = d.getMonth() + 1, day = d.getDate();
+    return { winter: m === 12 || m <= 2, holiday: m === 12 || (m === 1 && day <= 15) };
+  }
+  const HAT_SVG = '<svg viewBox="0 0 42 32" aria-hidden="true"><path d="M3 25Q9 6 22 3Q34 1 37 16L33 25Z" fill="#e5484d"/><path d="M22 3Q34 1 37 16L34 20Q31 8 22 5Z" fill="#c13a3f"/><rect x="1" y="21.5" width="35" height="7.5" rx="3.75" fill="#fff" stroke="#d6dacb"/><circle cx="37" cy="17" r="4.2" fill="#fff" stroke="#d6dacb"/></svg>';
+  function applySeason() {
+    const on = settings.decor !== false;
+    const s = on ? season() : { winter: false, holiday: false };
+    document.body.classList.toggle('holiday', s.holiday);
+    let layer = document.getElementById('snow');
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!s.winter || calm) { if (layer) layer.remove(); return; }
+    if (layer) return;
+    layer = document.createElement('div'); layer.id = 'snow'; layer.setAttribute('aria-hidden', 'true');
+    const N = 16;
+    for (let i = 0; i < N; i++) {
+      const f = document.createElement('i'), b = document.createElement('b');
+      const star = i % 3 === 0;
+      if (star) { b.textContent = '❄'; b.className = 'star'; b.style.fontSize = (9 + Math.random() * 5).toFixed(1) + 'px'; }
+      else { const z = (3 + Math.random() * 3).toFixed(1) + 'px'; b.style.width = z; b.style.height = z; }
+      f.style.left = ((i + Math.random()) * 100 / N).toFixed(1) + '%';
+      f.style.animationDuration = (14 + Math.random() * 12).toFixed(1) + 's';
+      f.style.animationDelay = '-' + (Math.random() * 26).toFixed(1) + 's';
+      b.style.animationDuration = (3 + Math.random() * 3).toFixed(1) + 's';
+      b.style.opacity = (0.45 + Math.random() * 0.4).toFixed(2);
+      f.append(b); layer.append(f);
+    }
+    document.body.prepend(layer);
+  }
+  function brandTitle() {
+    const hat = document.createElement('span'); hat.className = 'hat'; hat.innerHTML = HAT_SVG; // строка наша
+    return h('h1', { class: 'brand' }, hat, 'Фразы');
+  }
+
   function viewHome() {
+    applySeason();
     const queue = buildQueue();
     const dueCount = queue.filter(q => !q.isNew).length;
     const newCount = queue.filter(q => q.isNew).length;
@@ -294,7 +332,7 @@
 
     render(
       h('div', { class: 'top' },
-        h('h1', null, 'Фразы'),
+        brandTitle(),
         h('span', { class: 'streak', title: 'Дней подряд' }, '🔥 ' + st + ' ' + plural(st, 'день', 'дня', 'дней'))),
       h('p', { class: 'muted' }, 'Скажи фразу вслух, потом проверь себя.'),
       hero,
@@ -686,6 +724,11 @@
         h('button', { class: 'btn-main', onclick: () => speak(sampleCard()) }, icon('speak'), ' Проверить голос'),
         h('div', { class: 'tip' }, 'Голос телефона можно сделать лучше: Настройки iPhone → Универсальный доступ → Устный контент → Голоса → Английский. Скачай Ava, Zoe или Evan с пометкой «улучшенное качество», потом закрой и снова открой приложение. Если голос не появился в списке, Safari его не видит, это ошибка iOS.')),
 
+      h('h2', null, 'Оформление'),
+      h('div', { class: 'box' },
+        setRow('Снежинки и праздник', 'Меняется само по дате: зимой падают снежинки, до 15 января над названием новогодняя шапка.',
+          toggle(settings.decor !== false, (v) => { settings.decor = v; saveSettings(); applySeason(); }))),
+
       h('h2', null, 'Резервная копия'),
       h('div', { class: 'box' },
         h('p', { class: 'muted small', style: 'margin-top:0' }, cloud.on
@@ -869,7 +912,7 @@
   }
 
   // ---------- Запуск ----------
-  const APP_VERSION = '1.7.1';
+  const APP_VERSION = '1.8.0';
   // ---------- Сценки-диалоги ----------
   let scenes = [];
   let sceneRun = 0; // номер текущего проигрывания: старые колбэки по нему понимают, что их отменили
@@ -1156,6 +1199,10 @@
   // ---------- Инструкция и «Что нового» ----------
   // При каждой новой функции добавляй запись в начало WHATS_NEW и поднимай APP_VERSION (см. CLAUDE.md).
   const WHATS_NEW = [
+    { v: '1.8.0', items: [
+      'Зимнее оформление: на фоне тихо падают снежинки, а до 15 января над названием новогодняя шапка. Потом шапка уйдёт сама, снежинки останутся до конца февраля.',
+      'Во время тренировки снежинок нет, чтобы не отвлекали. Выключить их можно в Настройках → «Оформление».'
+    ] },
     { v: '1.7.1', items: [
       'Сценки: новая реплика теперь сразу появляется на экране над кнопками, а озвучка начинается, когда её уже видно.'
     ] },
