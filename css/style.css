@@ -246,3 +246,9 @@ body.studying { padding-bottom: env(safe-area-inset-bottom); }
 .bub.turn .q { font-size: 18px; font-weight: 600; }
 .bub .hint { color: var(--accent-ink); font-weight: 600; }
 .hero.center .done { margin-top: 4px; }
+
+/* Выбор уровня */
+.lvl-opt { width: 100%; display: block; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; color: var(--text); }
+.lvl-opt b { display: block; font-size: 17px; }
+.lvl-opt small { color: var(--muted); font-size: 14px; }
+.lvl-opt.on { border: 2px solid var(--accent); }

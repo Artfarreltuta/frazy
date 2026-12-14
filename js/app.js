@@ -21,7 +21,7 @@
     }
   };
 
-  const DEFAULT_SETTINGS = { newPerDay: 15, direction: 'ru-en', rate: 0.9, voiceURI: '', autoSpeak: true, neural: true, disabled: { lv2: true, lv3: true } };
+  const DEFAULT_SETTINGS = { newPerDay: 15, direction: 'ru-en', rate: 0.9, voiceURI: '', autoSpeak: true, neural: true, disabled: { lv2: true, lv3: true, lv4: true, lv5: true, lv6: true } };
   let settings = Object.assign({}, DEFAULT_SETTINGS, store.get('settings', {}));
   let progress = store.get('progress', {});      // id -> { c: карточка FSRS, u: время изменения }
   let userDecks = store.get('userDecks', []);    // свои и загруженные колоды
@@ -106,7 +106,7 @@
   }
   const DECK_EMOJI = { help: '🆘', react: '💬', cafe: '☕', taxi: '🚕', meet: '👋', shop: '🛒', home: '🏠', client: '🎬',
     doctor: '🩺', bank: '💳', airport: '✈️', hotel: '🏨', sport: '🏃', phone: '📞', upwork: '💼', plans: '📅', opinion: '💭', smalltalk: '☀️',
-    lv1: '🌱', lv2: '🌿', lv3: '🌳' };
+    lv1: '🌱', lv2: '🌿', lv3: '🌳', lv4: '🌲', lv5: '⛰️', lv6: '🏔️' };
   function deckEmoji(d) {
     return DECK_EMOJI[d.id] || ({ tatoeba: '📚', user: '✍️', import: '📥' })[d.source] || '🗂️';
   }
@@ -605,7 +605,9 @@
 
       h('h2', null, 'Тренировка'),
       h('div', { class: 'box' },
-        h('label', { style: 'margin-top:0' }, 'Новых фраз в день'), newSel,
+        h('label', { style: 'margin-top:0' }, 'Мой уровень'),
+        h('button', { onclick: () => showLevel(() => viewSettings(), { cancel: true }) }, levelName(settings.level), ' · изменить'),
+        h('label', null, 'Новых фраз в день'), newSel,
         h('label', null, 'Как тренироваться'), dirSel),
 
       h('h2', null, 'Голос'),
@@ -804,7 +806,7 @@
   }
 
   // ---------- Запуск ----------
-  const APP_VERSION = '1.5.0';
+  const APP_VERSION = '1.6.0';
   // ---------- Сценки-диалоги ----------
   let scenes = [];
   let sceneRun = 0; // номер текущего проигрывания: старые колбэки по нему понимают, что их отменили
@@ -1063,6 +1065,12 @@
   // ---------- Инструкция и «Что нового» ----------
   // При каждой новой функции добавляй запись в начало WHATS_NEW и поднимай APP_VERSION (см. CLAUDE.md).
   const WHATS_NEW = [
+    { v: '1.6.0', items: [
+      'Три новых уровня во вкладке «Колоды»: 4 (примерно B2), 5 (примерно C1) и 6 (примерно C1–C2). В каждом 1000 фраз с тем же голосом.',
+      'Новые уровни сначала выключены. Включай их по одному, когда текущий станет лёгким.',
+      'Уровни примерные: они подобраны по редкости слов, длине фразы и грамматике.',
+      'Новичок сначала выбирает свой уровень, от «почти с нуля» до C2, и приложение само включает подходящие фразы. Поменять уровень: Настройки → «Мой уровень».'
+    ] },
     { v: '1.5.0', items: [
       'Новое на главной: «Сценки». 12 коротких диалогов: кафе, такси, аптека, врач, отель, аэропорт, созвон с клиентом и другие.',
       'Сначала слушаешь диалог с переводом. Потом играешь свою роль: собеседник говорит сам, а ты отвечаешь вслух по подсказке на русском и сверяешься с ответом.',
@@ -1121,11 +1129,50 @@
       h('button', { class: 'btn-main', onclick: () => { closeModal(); if (onDone) onDone(); } }, 'Понятно')
     ]);
   }
+  // Выбор уровня: включает подходящие колоды, остальные выключает. Прогресс не трогает.
+  const LEVELS = [
+    { k: 'a0', t: 'Почти с нуля', s: 'Знаю пару слов, хочу начать с самого простого', on: ['starter', 'lv1'], perDay: 10 },
+    { k: 'a1', t: 'A1 · начальный', s: 'Понимаю простые фразы, говорю с трудом', on: ['starter', 'lv1'] },
+    { k: 'a2', t: 'A2 · ниже среднего', s: 'Объяснюсь в кафе, в магазине, в дороге', on: ['starter', 'lv2'] },
+    { k: 'b1', t: 'B1 · средний', s: 'Говорю на бытовые темы, но с ошибками', on: ['lv3'] },
+    { k: 'b2', t: 'B2 · выше среднего', s: 'Свободно общаюсь на большинство тем', on: ['lv4'] },
+    { k: 'c1', t: 'C1 · продвинутый', s: 'Понимаю почти всё, хочу богаче словарь', on: ['lv5'] },
+    { k: 'c2', t: 'C2 · почти как носитель', s: 'Нужны самые редкие слова и обороты', on: ['lv6'] }
+  ];
+  function levelName(k) { const L = LEVELS.find(x => x.k === k); return L ? L.t : 'не выбран'; }
+  function applyLevel(L) {
+    const dis = settings.disabled || {};
+    for (const d of starterDecks) {
+      const want = d.source === 'starter' ? L.on.includes('starter') : d.level ? L.on.includes(d.id) : null;
+      if (want === null) continue;
+      if (want) delete dis[d.id]; else dis[d.id] = true;
+    }
+    settings.disabled = dis; settings.level = L.k;
+    if (L.perDay) settings.newPerDay = L.perDay;
+    saveSettings(); cloud.flush();
+  }
+  function showLevel(onDone, opts) {
+    opts = opts || {};
+    const done = () => { closeModal(); if (onDone) onDone(); };
+    modal([
+      h('div', { class: 'm-emoji' }, '🎯'), h('h2', null, 'Какой у тебя уровень английского?'),
+      h('p', { class: 'muted' }, 'С него и начнём. Фразы, которые ты уже учишь, никуда не денутся. Поменять уровень можно в «Настройках».'),
+      LEVELS.map(L => h('button', { class: 'lvl-opt' + (settings.level === L.k ? ' on' : ''), onclick: () => {
+        applyLevel(L); toast('Уровень: ' + L.t); done();
+      } }, h('b', null, L.t), h('small', null, L.s))),
+      h('p', { class: 'muted small' }, 'Не уверен? Выбери уровень пониже: если будет легко, поднимешь.'),
+      opts.keep ? h('button', { class: 'btn-ghost', onclick: () => { settings.level = 'keep'; saveSettings(); done(); } }, 'Оставить мои колоды как есть') : null,
+      opts.cancel ? h('button', { class: 'btn-ghost', onclick: () => { closeModal(); } }, 'Отмена') : null
+    ]);
+  }
   function maybeShowGuide() {
     const latest = WHATS_NEW.length ? WHATS_NEW[0].v : APP_VERSION;
     const mark = () => { settings.intro = 1; settings.seenNews = latest; saveSettings(); };
-    if (!settings.intro) showIntro(mark);
-    else if (verNum(settings.seenNews) < verNum(latest)) showNews(settings.seenNews || '1.2.0', mark);
+    const refresh = () => setTab('home');
+    if (!settings.intro) { showIntro(() => { mark(); showLevel(refresh); }); return; }
+    const askLevel = () => { if (!settings.level) showLevel(refresh, { keep: true }); };
+    if (verNum(settings.seenNews) < verNum(latest)) showNews(settings.seenNews || '1.2.0', () => { mark(); askLevel(); });
+    else askLevel();
   }
 
   // 1.3: шесть частей Tatoeba заменили три колоды по уровням (id фраз те же, прогресс не трогаем)
@@ -1138,6 +1185,15 @@
     delete dis.lv1;
     if (more) { delete dis.lv2; delete dis.lv3; } else { dis.lv2 = true; dis.lv3 = true; }
     settings.disabled = dis; settings.lvl = 1;
+    saveSettings();
+  }
+
+  // 1.6: новые уровни 4–6 (примерно B2, C1, C1–C2) у всех сначала выключены, включаются во вкладке «Колоды»
+  function migrateAdvanced() {
+    if ((settings.lvl || 0) >= 2) return;
+    const dis = settings.disabled || {};
+    dis.lv4 = true; dis.lv5 = true; dis.lv6 = true;
+    settings.disabled = dis; settings.lvl = 2;
     saveSettings();
   }
 
@@ -1161,7 +1217,7 @@
     if (await checkUpdate()) return;
     const tgReady = setupTelegram();
     try { scenes = (await (await fetch('data/scenes.json', { cache: 'no-cache' })).json()).scenes || []; } catch (e) { scenes = []; }
-    for (const file of ['data/starter.json', 'data/tatoeba.json']) {
+    for (const file of ['data/starter.json', 'data/tatoeba.json', 'data/advanced.json']) {
       try {
         const res = await fetch(file, { cache: 'no-cache' });
         starterDecks = starterDecks.concat((await res.json()).decks);
@@ -1173,6 +1229,7 @@
     try { await Promise.race([cloudLoad(tg), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000))]); }
     catch (e) { if (tg) toast('Не удалось связаться с облаком Телеграма, прогресс пока только на устройстве'); }
     migrateLevels();
+    migrateAdvanced();
     setTab('home');
     maybeShowGuide();
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
