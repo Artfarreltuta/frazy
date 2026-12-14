@@ -1,0 +1,2039 @@
+{
+ "version": 1,
+ "decks": [
+  {
+   "id": "help",
+   "name": "Когда не понимаешь",
+   "desc": "Спасательные фразы. Начни с них: они нужны в любом разговоре.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "help-ef78451f",
+     "en": "Sorry, could you say that again?",
+     "ru": "Извините, можете повторить?",
+     "note": "Не расслышал или не понял. Самая нужная фраза."
+    },
+    {
+     "id": "help-8e6b7359",
+     "en": "Could you speak a bit slower, please?",
+     "ru": "Можете говорить чуть медленнее?",
+     "note": "Собеседник говорит слишком быстро."
+    },
+    {
+     "id": "help-e7beb51a",
+     "en": "Sorry, I didn't catch that.",
+     "ru": "Извините, я не уловил.",
+     "note": "Не расслышал последнюю фразу. Звучит естественнее, чем «I don't understand»."
+    },
+    {
+     "id": "help-e25206ef",
+     "en": "What does that mean?",
+     "ru": "Что это значит?",
+     "note": "Услышал незнакомое слово или выражение."
+    },
+    {
+     "id": "help-8a56fdec",
+     "en": "How do you say that in English?",
+     "ru": "Как это сказать по-английски?",
+     "note": "Показываешь на предмет или объясняешь, что хочешь сказать."
+    },
+    {
+     "id": "help-ec28ae8e",
+     "en": "How do you spell that?",
+     "ru": "Как это пишется?",
+     "note": "Называют имя, улицу, почту."
+    },
+    {
+     "id": "help-cd0b9156",
+     "en": "My English isn't very good yet.",
+     "ru": "Мой английский пока не очень хороший.",
+     "note": "Предупредить заранее, чтобы с тобой говорили проще. Слово «yet» показывает, что ты учишься."
+    },
+    {
+     "id": "help-3142f560",
+     "en": "Let me think for a second.",
+     "ru": "Дай(те) секунду подумать.",
+     "note": "Нужно время собрать фразу. Лучше, чем молчать."
+    },
+    {
+     "id": "help-c5c0005f",
+     "en": "Do you mean...?",
+     "ru": "Вы имеете в виду...?",
+     "note": "Проверить, правильно ли понял. Дальше называешь свой вариант."
+    },
+    {
+     "id": "help-c539fcde",
+     "en": "Just to make sure I understood...",
+     "ru": "Просто чтобы убедиться, что я понял...",
+     "note": "Пересказываешь своими словами, что услышал."
+    },
+    {
+     "id": "help-86e5e9fa",
+     "en": "Could you write it down for me?",
+     "ru": "Можете мне это записать?",
+     "note": "Адрес, номер, сложное название."
+    },
+    {
+     "id": "help-0f67212a",
+     "en": "Can you show me on the map?",
+     "ru": "Можете показать на карте?",
+     "note": "Объясняют дорогу, а ты не понимаешь."
+    },
+    {
+     "id": "help-fb48977a",
+     "en": "What's the word for...?",
+     "ru": "Как называется...?",
+     "note": "Забыл слово и описываешь предмет."
+    },
+    {
+     "id": "help-25931610",
+     "en": "I'm not sure I understand.",
+     "ru": "Не уверен, что понимаю.",
+     "note": "Вежливо сказать, что не понял смысл."
+    },
+    {
+     "id": "help-074fd64b",
+     "en": "Could you give me an example?",
+     "ru": "Можете привести пример?",
+     "note": "Объяснение слишком общее."
+    },
+    {
+     "id": "help-56090fba",
+     "en": "Sorry, my mistake.",
+     "ru": "Извините, моя ошибка.",
+     "note": "Ошибся сам: не туда пошёл, не то сказал."
+    },
+    {
+     "id": "help-3385c01e",
+     "en": "No problem, take your time.",
+     "ru": "Ничего страшного, не торопитесь.",
+     "note": "Тебя просят подождать или собеседник ищет слово."
+    },
+    {
+     "id": "help-9469feed",
+     "en": "Is it okay if I use a translator?",
+     "ru": "Ничего, если я воспользуюсь переводчиком?",
+     "note": "Совсем не получается объясниться."
+    }
+   ]
+  },
+  {
+   "id": "react",
+   "name": "Реакции на каждый день",
+   "desc": "Короткие ответы, которыми носители реагируют постоянно.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "react-f77ac249",
+     "en": "Sounds good.",
+     "ru": "Звучит хорошо. / Договорились.",
+     "note": "Соглашаешься с планом или предложением."
+    },
+    {
+     "id": "react-81891f33",
+     "en": "Got it.",
+     "ru": "Понял.",
+     "note": "Тебе что-то объяснили или дали задание."
+    },
+    {
+     "id": "react-f104fa9c",
+     "en": "No worries.",
+     "ru": "Ничего страшного. / Не за что.",
+     "note": "Ответ на «sorry» или на «thank you». Неформально."
+    },
+    {
+     "id": "react-c9b14ad9",
+     "en": "Fair enough.",
+     "ru": "Справедливо. / Резонно.",
+     "note": "Собеседник привёл довод, и ты с ним согласен."
+    },
+    {
+     "id": "react-7b51d7f6",
+     "en": "That makes sense.",
+     "ru": "Логично. / Понятно.",
+     "note": "Объяснение стало понятным."
+    },
+    {
+     "id": "react-bf39d912",
+     "en": "I see.",
+     "ru": "Понятно. / Ясно.",
+     "note": "Слушаешь рассказ и показываешь, что следишь."
+    },
+    {
+     "id": "react-1d87b4b7",
+     "en": "Really?",
+     "ru": "Правда? / Серьёзно?",
+     "note": "Удивился новости."
+    },
+    {
+     "id": "react-2e46e0d7",
+     "en": "That's great!",
+     "ru": "Отлично! / Здорово!",
+     "note": "Хорошая новость у собеседника."
+    },
+    {
+     "id": "react-0aff4324",
+     "en": "That's too bad.",
+     "ru": "Жаль. / Очень жаль.",
+     "note": "Небольшая плохая новость."
+    },
+    {
+     "id": "react-117d1afb",
+     "en": "I'm sorry to hear that.",
+     "ru": "Мне жаль это слышать.",
+     "note": "Серьёзная плохая новость. Мягче и теплее, чем «too bad»."
+    },
+    {
+     "id": "react-97f69e75",
+     "en": "Exactly.",
+     "ru": "Именно. / Точно.",
+     "note": "Полностью согласен со сказанным."
+    },
+    {
+     "id": "react-e2037754",
+     "en": "I'm not sure.",
+     "ru": "Не уверен.",
+     "note": "Не знаешь ответа или сомневаешься."
+    },
+    {
+     "id": "react-11779c20",
+     "en": "It depends.",
+     "ru": "Зависит от ситуации.",
+     "note": "Нет однозначного ответа."
+    },
+    {
+     "id": "react-2fc6e967",
+     "en": "Either is fine.",
+     "ru": "Мне подходит любой вариант.",
+     "note": "Предлагают выбрать из двух."
+    },
+    {
+     "id": "react-385317e6",
+     "en": "Same here.",
+     "ru": "У меня так же. / Я тоже.",
+     "note": "У тебя то же самое, что у собеседника."
+    },
+    {
+     "id": "react-3a361359",
+     "en": "Never mind.",
+     "ru": "Не важно. / Забудь.",
+     "note": "Передумал объяснять или вопрос уже не актуален."
+    },
+    {
+     "id": "react-7f214511",
+     "en": "No way!",
+     "ru": "Да ладно! / Не может быть!",
+     "note": "Сильное удивление. Неформально."
+    },
+    {
+     "id": "react-2747cf65",
+     "en": "Thanks anyway.",
+     "ru": "Всё равно спасибо.",
+     "note": "Тебе пытались помочь, но не получилось."
+    },
+    {
+     "id": "react-f51db7f8",
+     "en": "You're welcome.",
+     "ru": "Пожалуйста.",
+     "note": "Ответ на «thank you». Нейтрально."
+    },
+    {
+     "id": "react-d9913fa5",
+     "en": "My pleasure.",
+     "ru": "Мне было приятно помочь.",
+     "note": "Ответ на «thank you». Вежливее, чем «you're welcome»."
+    },
+    {
+     "id": "react-2e37553a",
+     "en": "Good point.",
+     "ru": "Хорошее замечание.",
+     "note": "Собеседник сказал что-то дельное."
+    },
+    {
+     "id": "react-c9c1037e",
+     "en": "Let's do it.",
+     "ru": "Давай(те) сделаем.",
+     "note": "Соглашаешься начать что-то."
+    }
+   ]
+  },
+  {
+   "id": "cafe",
+   "name": "Кафе и ресторан",
+   "desc": "Заказать, спросить, попросить счёт.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "cafe-67d41358",
+     "en": "Can I get a cappuccino, please?",
+     "ru": "Можно мне капучино, пожалуйста?",
+     "note": "Заказ у стойки. «Can I get» — самый частый вариант в кафе."
+    },
+    {
+     "id": "cafe-d3f873f4",
+     "en": "I'd like the chicken salad, please.",
+     "ru": "Я бы хотел куриный салат, пожалуйста.",
+     "note": "Заказ в ресторане. Чуть вежливее, чем «Can I get»."
+    },
+    {
+     "id": "cafe-1992c11f",
+     "en": "A table for one, please.",
+     "ru": "Столик на одного, пожалуйста.",
+     "note": "Заходишь в ресторан, а у входа встречает официант."
+    },
+    {
+     "id": "cafe-7c6710c4",
+     "en": "Do you have a menu in English?",
+     "ru": "У вас есть меню на английском?",
+     "note": "Меню только на местном языке."
+    },
+    {
+     "id": "cafe-c76e8311",
+     "en": "What do you recommend?",
+     "ru": "Что вы посоветуете?",
+     "note": "Не знаешь, что выбрать."
+    },
+    {
+     "id": "cafe-62b6c5c6",
+     "en": "Is it spicy?",
+     "ru": "Это острое?",
+     "note": "Спрашиваешь про блюдо."
+    },
+    {
+     "id": "cafe-93c9f9d8",
+     "en": "Could I have some water, please?",
+     "ru": "Можно мне воды, пожалуйста?",
+     "note": "Просишь воду за столом."
+    },
+    {
+     "id": "cafe-27031ed6",
+     "en": "For here or to go?",
+     "ru": "Здесь или с собой?",
+     "note": "Так спрашивает кассир. Отвечаешь «For here» или «To go»."
+    },
+    {
+     "id": "cafe-fef5cbd0",
+     "en": "To go, please.",
+     "ru": "С собой, пожалуйста.",
+     "note": "Берёшь еду или кофе с собой."
+    },
+    {
+     "id": "cafe-138cc5b2",
+     "en": "For here, please.",
+     "ru": "Здесь, пожалуйста.",
+     "note": "Будешь есть на месте."
+    },
+    {
+     "id": "cafe-61a68acf",
+     "en": "Can I pay by card?",
+     "ru": "Можно оплатить картой?",
+     "note": "Перед оплатой."
+    },
+    {
+     "id": "cafe-e46b84f6",
+     "en": "Could we get the check, please?",
+     "ru": "Можно счёт, пожалуйста?",
+     "note": "Просишь счёт. В Британии чаще говорят «the bill»."
+    },
+    {
+     "id": "cafe-955deb79",
+     "en": "Can I have the bill, please?",
+     "ru": "Можно счёт, пожалуйста?",
+     "note": "Британский вариант. Поймут везде."
+    },
+    {
+     "id": "cafe-179fd801",
+     "en": "Is service included?",
+     "ru": "Обслуживание включено?",
+     "note": "Хочешь понять, оставлять ли чаевые."
+    },
+    {
+     "id": "cafe-6366b757",
+     "en": "Keep the change.",
+     "ru": "Сдачи не надо.",
+     "note": "Оставляешь сдачу как чаевые."
+    },
+    {
+     "id": "cafe-556a70e6",
+     "en": "I'm allergic to nuts.",
+     "ru": "У меня аллергия на орехи.",
+     "note": "Предупреждаешь официанта. Вместо «nuts» подставь своё."
+    },
+    {
+     "id": "cafe-e0689606",
+     "en": "Without sugar, please.",
+     "ru": "Без сахара, пожалуйста.",
+     "note": "Уточняешь заказ. Можно «without ice», «without onions»."
+    },
+    {
+     "id": "cafe-1824cd4d",
+     "en": "Is this seat taken?",
+     "ru": "Это место занято?",
+     "note": "Хочешь сесть рядом с кем-то."
+    },
+    {
+     "id": "cafe-8b70cd84",
+     "en": "What can I get you?",
+     "ru": "Что вам принести? / Что будете?",
+     "note": "Так спрашивает официант. Надо узнавать на слух."
+    },
+    {
+     "id": "cafe-9be99ff0",
+     "en": "Anything else?",
+     "ru": "Что-нибудь ещё?",
+     "note": "Вопрос кассира. Ответ: «That's it, thanks» или «No, that's all»."
+    },
+    {
+     "id": "cafe-2e6387e4",
+     "en": "That's it, thanks.",
+     "ru": "Это всё, спасибо.",
+     "note": "Заказ закончен."
+    },
+    {
+     "id": "cafe-489d3a4e",
+     "en": "Everything was delicious.",
+     "ru": "Всё было очень вкусно.",
+     "note": "Официант спрашивает, как тебе еда."
+    },
+    {
+     "id": "cafe-af0e5974",
+     "en": "Could I see the dessert menu?",
+     "ru": "Можно посмотреть десертное меню?",
+     "note": "После основного блюда."
+    }
+   ]
+  },
+  {
+   "id": "taxi",
+   "name": "Такси и дорога",
+   "desc": "Сказать адрес, попросить остановить, спросить дорогу.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "taxi-b0731bad",
+     "en": "Could you take me to this address?",
+     "ru": "Отвезёте меня по этому адресу?",
+     "note": "Показываешь адрес на телефоне."
+    },
+    {
+     "id": "taxi-96333776",
+     "en": "How much will it be?",
+     "ru": "Сколько это будет стоить?",
+     "note": "Уточняешь цену до поездки."
+    },
+    {
+     "id": "taxi-6e057f35",
+     "en": "Can you stop here, please?",
+     "ru": "Можете остановить здесь, пожалуйста?",
+     "note": "Приехал куда нужно."
+    },
+    {
+     "id": "taxi-5925cbed",
+     "en": "Could you drop me off at the corner?",
+     "ru": "Можете высадить меня на углу?",
+     "note": "Хочешь выйти чуть раньше адреса."
+    },
+    {
+     "id": "taxi-94ce00f6",
+     "en": "Can you wait for me for five minutes?",
+     "ru": "Можете подождать меня пять минут?",
+     "note": "Нужно быстро зайти куда-то и поехать дальше."
+    },
+    {
+     "id": "taxi-c44fc805",
+     "en": "I'm in a bit of a hurry.",
+     "ru": "Я немного тороплюсь.",
+     "note": "Мягко просишь ехать быстрее."
+    },
+    {
+     "id": "taxi-4fad56c7",
+     "en": "Can I sit in the front?",
+     "ru": "Можно я сяду спереди?",
+     "note": "Садишься в машину."
+    },
+    {
+     "id": "taxi-16ba941e",
+     "en": "Could you turn the air conditioning on?",
+     "ru": "Можете включить кондиционер?",
+     "note": "Жарко в машине."
+    },
+    {
+     "id": "taxi-92b71b89",
+     "en": "Excuse me, how do I get to the metro?",
+     "ru": "Извините, как пройти к метро?",
+     "note": "Спрашиваешь дорогу у прохожего."
+    },
+    {
+     "id": "taxi-0296aecd",
+     "en": "Is it far from here?",
+     "ru": "Это далеко отсюда?",
+     "note": "Узнаёшь расстояние."
+    },
+    {
+     "id": "taxi-c148adac",
+     "en": "Is it within walking distance?",
+     "ru": "Туда можно дойти пешком?",
+     "note": "Решаешь, идти или ехать."
+    },
+    {
+     "id": "taxi-b18f16ca",
+     "en": "Go straight and turn left.",
+     "ru": "Идите прямо и поверните налево.",
+     "note": "Так объясняют дорогу. Узнавай на слух."
+    },
+    {
+     "id": "taxi-2c278577",
+     "en": "It's on your right.",
+     "ru": "Это будет справа от вас.",
+     "note": "Так объясняют дорогу. Узнавай на слух."
+    },
+    {
+     "id": "taxi-950d556e",
+     "en": "Which bus goes to the center?",
+     "ru": "Какой автобус идёт в центр?",
+     "note": "На остановке."
+    },
+    {
+     "id": "taxi-781e1868",
+     "en": "Does this bus stop at the station?",
+     "ru": "Этот автобус останавливается у вокзала?",
+     "note": "Проверяешь маршрут у водителя."
+    },
+    {
+     "id": "taxi-3fd22207",
+     "en": "Where can I buy a ticket?",
+     "ru": "Где можно купить билет?",
+     "note": "В транспорте или на вокзале."
+    },
+    {
+     "id": "taxi-0b53ea8a",
+     "en": "I think I'm lost.",
+     "ru": "Кажется, я заблудился.",
+     "note": "Просишь помощи у прохожего."
+    },
+    {
+     "id": "taxi-5fbe9ac9",
+     "en": "How long does it take to get there?",
+     "ru": "Сколько времени туда добираться?",
+     "note": "Планируешь поездку."
+    },
+    {
+     "id": "taxi-e42b9820",
+     "en": "I'll get out here.",
+     "ru": "Я выйду здесь.",
+     "note": "Говоришь водителю."
+    },
+    {
+     "id": "taxi-269b3da4",
+     "en": "Keep the change, thanks.",
+     "ru": "Сдачи не надо, спасибо.",
+     "note": "Платишь наличными."
+    }
+   ]
+  },
+  {
+   "id": "meet",
+   "name": "Знакомство и болтовня",
+   "desc": "Познакомиться, рассказать о себе, поддержать разговор.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "meet-661d5856",
+     "en": "Nice to meet you.",
+     "ru": "Приятно познакомиться.",
+     "note": "Когда знакомишься. Отвечают «Nice to meet you too»."
+    },
+    {
+     "id": "meet-a22f212d",
+     "en": "I'm from Russia, but I live in Tbilisi now.",
+     "ru": "Я из России, но сейчас живу в Тбилиси.",
+     "note": "Рассказываешь о себе."
+    },
+    {
+     "id": "meet-ca4df936",
+     "en": "What do you do?",
+     "ru": "Чем вы занимаетесь? / Кем работаешь?",
+     "note": "Спрашиваешь про работу. Не «What are you doing?»."
+    },
+    {
+     "id": "meet-53b8045a",
+     "en": "I'm a video editor.",
+     "ru": "Я видеомонтажёр.",
+     "note": "Отвечаешь, кем работаешь."
+    },
+    {
+     "id": "meet-7c0c3bc5",
+     "en": "I edit short videos for podcasts and brands.",
+     "ru": "Я монтирую короткие видео для подкастов и брендов.",
+     "note": "Объясняешь подробнее, чем занимаешься."
+    },
+    {
+     "id": "meet-1b960fe7",
+     "en": "How long have you been here?",
+     "ru": "Как давно вы здесь?",
+     "note": "Знакомство с другим приезжим."
+    },
+    {
+     "id": "meet-d323cba1",
+     "en": "I moved here a few months ago.",
+     "ru": "Я переехал сюда несколько месяцев назад.",
+     "note": "Рассказываешь о переезде."
+    },
+    {
+     "id": "meet-63dcea98",
+     "en": "How's it going?",
+     "ru": "Как дела?",
+     "note": "Неформальное приветствие. Ответ: «Good, you?»."
+    },
+    {
+     "id": "meet-5d17da1f",
+     "en": "Not bad, how about you?",
+     "ru": "Неплохо, а у тебя?",
+     "note": "Ответ на «How are you?» и вопрос в ответ."
+    },
+    {
+     "id": "meet-7da423e5",
+     "en": "What brings you here?",
+     "ru": "Что привело вас сюда?",
+     "note": "Спрашиваешь, зачем человек приехал или пришёл."
+    },
+    {
+     "id": "meet-999ecdfd",
+     "en": "Do you live around here?",
+     "ru": "Вы живёте поблизости?",
+     "note": "Начало разговора с соседом или в кафе."
+    },
+    {
+     "id": "meet-0b718fdd",
+     "en": "What do you like to do in your free time?",
+     "ru": "Чем любишь заниматься в свободное время?",
+     "note": "Узнаёшь интересы."
+    },
+    {
+     "id": "meet-66c629eb",
+     "en": "I like running and learning new things.",
+     "ru": "Я люблю бегать и узнавать новое.",
+     "note": "Рассказываешь о хобби."
+    },
+    {
+     "id": "meet-29abdd3a",
+     "en": "I'm learning English right now.",
+     "ru": "Я сейчас учу английский.",
+     "note": "Объясняешь, почему говоришь медленно."
+    },
+    {
+     "id": "meet-dedb5fc8",
+     "en": "Have you been to...?",
+     "ru": "Вы бывали в...?",
+     "note": "Спрашиваешь про место, дальше название."
+    },
+    {
+     "id": "meet-d3953428",
+     "en": "That sounds interesting.",
+     "ru": "Звучит интересно.",
+     "note": "Поддерживаешь разговор."
+    },
+    {
+     "id": "meet-b45628a3",
+     "en": "Tell me more about it.",
+     "ru": "Расскажи(те) подробнее.",
+     "note": "Показываешь интерес к рассказу."
+    },
+    {
+     "id": "meet-ede5edf4",
+     "en": "It was nice talking to you.",
+     "ru": "Было приятно поговорить.",
+     "note": "Заканчиваешь разговор."
+    },
+    {
+     "id": "meet-6327e47c",
+     "en": "Let's keep in touch.",
+     "ru": "Давай будем на связи.",
+     "note": "Хочешь продолжить общение."
+    },
+    {
+     "id": "meet-49006d50",
+     "en": "Can I add you on Telegram?",
+     "ru": "Можно добавить тебя в Телеграме?",
+     "note": "Обмениваешься контактами."
+    },
+    {
+     "id": "meet-c37c1e91",
+     "en": "See you around.",
+     "ru": "Ещё увидимся.",
+     "note": "Прощание с тем, кого встретишь снова."
+    },
+    {
+     "id": "meet-95ec7f8e",
+     "en": "Have a good one!",
+     "ru": "Хорошего дня!",
+     "note": "Прощание, неформально. Подходит в любое время."
+    }
+   ]
+  },
+  {
+   "id": "shop",
+   "name": "Магазин и аптека",
+   "desc": "Найти товар, спросить цену, вернуть покупку.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "shop-ac5f9710",
+     "en": "Excuse me, where can I find milk?",
+     "ru": "Извините, где у вас молоко?",
+     "note": "Ищешь товар в магазине."
+    },
+    {
+     "id": "shop-c67a7bba",
+     "en": "How much is this?",
+     "ru": "Сколько это стоит?",
+     "note": "Показываешь на товар."
+    },
+    {
+     "id": "shop-652c2bad",
+     "en": "Do you have this in a bigger size?",
+     "ru": "У вас есть это на размер больше?",
+     "note": "Одежда или обувь. «smaller» — меньше."
+    },
+    {
+     "id": "shop-83fdf545",
+     "en": "Can I try it on?",
+     "ru": "Можно примерить?",
+     "note": "Одежда."
+    },
+    {
+     "id": "shop-a44ef853",
+     "en": "Where are the fitting rooms?",
+     "ru": "Где примерочные?",
+     "note": "Одежда."
+    },
+    {
+     "id": "shop-f96aaf7f",
+     "en": "I'm just looking, thanks.",
+     "ru": "Я просто смотрю, спасибо.",
+     "note": "Продавец предлагает помощь, а тебе она не нужна."
+    },
+    {
+     "id": "shop-3cb9b466",
+     "en": "Do you have a bag?",
+     "ru": "У вас есть пакет?",
+     "note": "На кассе."
+    },
+    {
+     "id": "shop-fcd6e874",
+     "en": "I don't need a bag, thanks.",
+     "ru": "Пакет не нужен, спасибо.",
+     "note": "На кассе."
+    },
+    {
+     "id": "shop-bb6ebbf5",
+     "en": "Can I get a receipt?",
+     "ru": "Можно чек?",
+     "note": "После оплаты."
+    },
+    {
+     "id": "shop-158df3f4",
+     "en": "I'd like to return this.",
+     "ru": "Я хочу это вернуть.",
+     "note": "Возврат товара."
+    },
+    {
+     "id": "shop-1bcfd23b",
+     "en": "It doesn't work.",
+     "ru": "Это не работает.",
+     "note": "Объясняешь, что не так с покупкой."
+    },
+    {
+     "id": "shop-75276f7a",
+     "en": "Is there a discount?",
+     "ru": "Есть скидка?",
+     "note": "Спрашиваешь про акции."
+    },
+    {
+     "id": "shop-6b817703",
+     "en": "Do you have anything cheaper?",
+     "ru": "Есть что-нибудь подешевле?",
+     "note": "Цена слишком высокая."
+    },
+    {
+     "id": "shop-bf0f08ad",
+     "en": "I'll take it.",
+     "ru": "Я возьму это.",
+     "note": "Решил купить."
+    },
+    {
+     "id": "shop-1269233f",
+     "en": "Do you have something for a headache?",
+     "ru": "У вас есть что-нибудь от головной боли?",
+     "note": "В аптеке."
+    },
+    {
+     "id": "shop-89e321bc",
+     "en": "Do I need a prescription for this?",
+     "ru": "Для этого нужен рецепт?",
+     "note": "В аптеке."
+    },
+    {
+     "id": "shop-e3241607",
+     "en": "How many times a day should I take it?",
+     "ru": "Сколько раз в день это принимать?",
+     "note": "В аптеке."
+    },
+    {
+     "id": "shop-9f1a28af",
+     "en": "Do you have it in stock?",
+     "ru": "Это есть в наличии?",
+     "note": "Товара нет на полке."
+    },
+    {
+     "id": "shop-bdc0453a",
+     "en": "When will you get more?",
+     "ru": "Когда будет поступление?",
+     "note": "Товар закончился."
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "name": "Жильё и аренда",
+   "desc": "Арендодатель, соседи, мастер, поломки.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "home-361f4f5f",
+     "en": "Is the apartment still available?",
+     "ru": "Квартира ещё свободна?",
+     "note": "Пишешь или звонишь по объявлению."
+    },
+    {
+     "id": "home-7379004a",
+     "en": "How much is the rent per month?",
+     "ru": "Сколько стоит аренда в месяц?",
+     "note": "Узнаёшь цену."
+    },
+    {
+     "id": "home-d7f95dfe",
+     "en": "Are utilities included?",
+     "ru": "Коммунальные услуги включены?",
+     "note": "Свет, вода, газ, интернет в цене или отдельно."
+    },
+    {
+     "id": "home-10fafa12",
+     "en": "Is there a deposit?",
+     "ru": "Нужен залог?",
+     "note": "Условия аренды."
+    },
+    {
+     "id": "home-d370f847",
+     "en": "Can I see the apartment tomorrow?",
+     "ru": "Можно посмотреть квартиру завтра?",
+     "note": "Договариваешься о просмотре."
+    },
+    {
+     "id": "home-5960995f",
+     "en": "Are pets allowed?",
+     "ru": "Можно с домашними животными?",
+     "note": "У тебя кот."
+    },
+    {
+     "id": "home-033c4d11",
+     "en": "I have a cat. He's very calm.",
+     "ru": "У меня кот. Он очень спокойный.",
+     "note": "Объясняешь арендодателю."
+    },
+    {
+     "id": "home-2170e551",
+     "en": "The hot water isn't working.",
+     "ru": "Нет горячей воды.",
+     "note": "Сообщаешь о поломке."
+    },
+    {
+     "id": "home-0984053f",
+     "en": "There's no water in the building.",
+     "ru": "В доме нет воды.",
+     "note": "Отключение воды."
+    },
+    {
+     "id": "home-30e0114f",
+     "en": "Something is wrong with the heating.",
+     "ru": "Что-то не так с отоплением.",
+     "note": "Поломка зимой."
+    },
+    {
+     "id": "home-0c7e8ca1",
+     "en": "Could you send someone to fix it?",
+     "ru": "Можете прислать кого-нибудь починить?",
+     "note": "Просишь мастера."
+    },
+    {
+     "id": "home-b1685e14",
+     "en": "When can you come?",
+     "ru": "Когда вы можете прийти?",
+     "note": "Договариваешься с мастером."
+    },
+    {
+     "id": "home-e31ce566",
+     "en": "The Wi-Fi is down.",
+     "ru": "Не работает вайфай.",
+     "note": "Сообщаешь о проблеме с интернетом."
+    },
+    {
+     "id": "home-e58116d5",
+     "en": "Can we sign a contract?",
+     "ru": "Можем подписать договор?",
+     "note": "Хочешь оформить аренду официально."
+    },
+    {
+     "id": "home-fdd3b316",
+     "en": "When is the rent due?",
+     "ru": "До какого числа нужно платить за аренду?",
+     "note": "Узнаёшь срок оплаты."
+    },
+    {
+     "id": "home-9ee07953",
+     "en": "I'd like to stay for another six months.",
+     "ru": "Я бы хотел остаться ещё на полгода.",
+     "note": "Продлеваешь аренду."
+    },
+    {
+     "id": "home-5f15a67a",
+     "en": "Sorry for the noise.",
+     "ru": "Извините за шум.",
+     "note": "Соседи."
+    },
+    {
+     "id": "home-4bbcd646",
+     "en": "Could you keep it down, please?",
+     "ru": "Можете потише, пожалуйста?",
+     "note": "Вежливо просишь соседей не шуметь."
+    }
+   ]
+  },
+  {
+   "id": "client",
+   "name": "Созвон с клиентом",
+   "desc": "Работа с заказчиком по монтажу: созвон, правки, сроки.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "client-76875fb2",
+     "en": "Thanks for jumping on the call.",
+     "ru": "Спасибо, что вышли на созвон.",
+     "note": "Начало звонка с клиентом."
+    },
+    {
+     "id": "client-8cab9626",
+     "en": "Can you hear me okay?",
+     "ru": "Вы меня хорошо слышите?",
+     "note": "Проверяешь связь в начале звонка."
+    },
+    {
+     "id": "client-e8cab0b2",
+     "en": "You're breaking up a little.",
+     "ru": "Вас немного прерывает.",
+     "note": "Плохая связь."
+    },
+    {
+     "id": "client-e4b8390f",
+     "en": "Could you tell me a bit about your project?",
+     "ru": "Расскажите немного о вашем проекте?",
+     "note": "Начинаешь разговор о задаче."
+    },
+    {
+     "id": "client-d4650a0a",
+     "en": "Who is your target audience?",
+     "ru": "Кто ваша целевая аудитория?",
+     "note": "Уточняешь, для кого видео."
+    },
+    {
+     "id": "client-fe6ed6b5",
+     "en": "Do you have any reference videos?",
+     "ru": "У вас есть видео-примеры, на которые ориентироваться?",
+     "note": "Хочешь понять стиль, который нравится клиенту."
+    },
+    {
+     "id": "client-811971de",
+     "en": "How many videos do you need per week?",
+     "ru": "Сколько видео в неделю вам нужно?",
+     "note": "Объём работы."
+    },
+    {
+     "id": "client-e1f2d787",
+     "en": "What's your deadline?",
+     "ru": "Какой у вас дедлайн?",
+     "note": "Сроки."
+    },
+    {
+     "id": "client-96cc513e",
+     "en": "I can deliver the first draft by Friday.",
+     "ru": "Я могу сдать первый вариант к пятнице.",
+     "note": "Называешь срок."
+    },
+    {
+     "id": "client-c887524e",
+     "en": "How many revisions are included?",
+     "ru": "Сколько правок включено?",
+     "note": "Обсуждаешь условия."
+    },
+    {
+     "id": "client-a2041c74",
+     "en": "Two rounds of revisions are included.",
+     "ru": "Включены два круга правок.",
+     "note": "Объясняешь свои условия."
+    },
+    {
+     "id": "client-386a755f",
+     "en": "My rate is fifty dollars per video.",
+     "ru": "Моя ставка — пятьдесят долларов за видео.",
+     "note": "Называешь цену."
+    },
+    {
+     "id": "client-08d9f286",
+     "en": "Let me share my screen.",
+     "ru": "Давайте я покажу свой экран.",
+     "note": "Показываешь работу на созвоне."
+    },
+    {
+     "id": "client-dd8ee031",
+     "en": "Here's the first draft. Let me know what you think.",
+     "ru": "Вот первый вариант. Напишите, что думаете.",
+     "note": "Отправляешь работу."
+    },
+    {
+     "id": "client-e11697ff",
+     "en": "Any feedback is welcome.",
+     "ru": "Буду рад любым замечаниям.",
+     "note": "Приглашаешь к правкам."
+    },
+    {
+     "id": "client-65a1d74b",
+     "en": "I'll make the changes and send it back today.",
+     "ru": "Я внесу правки и пришлю сегодня.",
+     "note": "Отвечаешь на правки."
+    },
+    {
+     "id": "client-93e64987",
+     "en": "Just to confirm, you want shorter captions?",
+     "ru": "Просто уточню: вы хотите субтитры короче?",
+     "note": "Проверяешь, правильно ли понял правку."
+    },
+    {
+     "id": "client-0628db74",
+     "en": "That's a great idea, I'll try it.",
+     "ru": "Отличная идея, попробую.",
+     "note": "Клиент предлагает изменение."
+    },
+    {
+     "id": "client-cff00175",
+     "en": "I'll get back to you by tomorrow.",
+     "ru": "Я вернусь к вам с ответом до завтра.",
+     "note": "Нужно время подумать или проверить."
+    },
+    {
+     "id": "client-4413cd59",
+     "en": "Looking forward to working with you.",
+     "ru": "С нетерпением жду совместной работы.",
+     "note": "Конец звонка или переписки."
+    },
+    {
+     "id": "client-506553cc",
+     "en": "Talk soon!",
+     "ru": "До связи!",
+     "note": "Прощание с клиентом, дружелюбно."
+    }
+   ]
+  },
+  {
+   "id": "doctor",
+   "name": "Врач",
+   "desc": "Записаться, объяснить, что болит, понять назначение.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "doctor-a124cdc2",
+     "en": "I'd like to make an appointment.",
+     "ru": "Я хотел бы записаться на приём.",
+     "note": "Звонишь или пишешь в клинику."
+    },
+    {
+     "id": "doctor-0e9e7562",
+     "en": "Is there a doctor who speaks English?",
+     "ru": "Есть врач, который говорит по-английски?",
+     "note": "В клинике за границей."
+    },
+    {
+     "id": "doctor-e0111089",
+     "en": "I don't feel well.",
+     "ru": "Я плохо себя чувствую.",
+     "note": "Начинаешь объяснять, что с тобой."
+    },
+    {
+     "id": "doctor-846d5835",
+     "en": "I have a sore throat.",
+     "ru": "У меня болит горло.",
+     "note": "Описываешь симптом."
+    },
+    {
+     "id": "doctor-f5082e8f",
+     "en": "I have a headache.",
+     "ru": "У меня болит голова.",
+     "note": "Описываешь симптом."
+    },
+    {
+     "id": "doctor-eaa516bc",
+     "en": "I've had a fever since yesterday.",
+     "ru": "У меня температура со вчерашнего дня.",
+     "note": "Говоришь, сколько длится болезнь."
+    },
+    {
+     "id": "doctor-c2f138b9",
+     "en": "It hurts here.",
+     "ru": "Болит вот здесь.",
+     "note": "Показываешь место рукой."
+    },
+    {
+     "id": "doctor-13704973",
+     "en": "It hurts when I walk.",
+     "ru": "Болит, когда я хожу.",
+     "note": "Объясняешь, когда больно."
+    },
+    {
+     "id": "doctor-b14572a3",
+     "en": "I've been coughing for a week.",
+     "ru": "Я кашляю уже неделю.",
+     "note": "Описываешь, сколько длится симптом."
+    },
+    {
+     "id": "doctor-df8d79bf",
+     "en": "I'm not taking any medication.",
+     "ru": "Я не принимаю никаких лекарств.",
+     "note": "Врач спрашивает про лекарства."
+    },
+    {
+     "id": "doctor-484e2050",
+     "en": "Is it serious?",
+     "ru": "Это серьёзно?",
+     "note": "Хочешь понять, насколько всё плохо."
+    },
+    {
+     "id": "doctor-8c2e5643",
+     "en": "How long will it take to get better?",
+     "ru": "Сколько времени займёт выздоровление?",
+     "note": "Спрашиваешь про срок."
+    },
+    {
+     "id": "doctor-9c6a28c8",
+     "en": "How often should I take this?",
+     "ru": "Как часто это принимать?",
+     "note": "Врач выписал лекарство."
+    },
+    {
+     "id": "doctor-ff91adf2",
+     "en": "Should I take it before or after meals?",
+     "ru": "Принимать до или после еды?",
+     "note": "Уточняешь, как пить лекарство."
+    },
+    {
+     "id": "doctor-29a2a0c1",
+     "en": "Do I need to come back?",
+     "ru": "Мне нужно прийти ещё раз?",
+     "note": "В конце приёма."
+    },
+    {
+     "id": "doctor-80f79f2c",
+     "en": "Can I get a medical certificate?",
+     "ru": "Можно получить справку?",
+     "note": "Нужен документ для работы или страховки."
+    },
+    {
+     "id": "doctor-0741e774",
+     "en": "Where is the nearest pharmacy?",
+     "ru": "Где ближайшая аптека?",
+     "note": "После приёма."
+    },
+    {
+     "id": "doctor-8dd8ed0d",
+     "en": "I need to see a dentist.",
+     "ru": "Мне нужно к стоматологу.",
+     "note": "Болит зуб."
+    },
+    {
+     "id": "doctor-033d4222",
+     "en": "Can you call an ambulance?",
+     "ru": "Можете вызвать скорую?",
+     "note": "Экстренная ситуация."
+    }
+   ]
+  },
+  {
+   "id": "bank",
+   "name": "Банк и деньги",
+   "desc": "Карты, переводы, обмен, оплата.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "bank-5a92b7ab",
+     "en": "I'd like to open an account.",
+     "ru": "Я хотел бы открыть счёт.",
+     "note": "В банке."
+    },
+    {
+     "id": "bank-e38d5615",
+     "en": "My card isn't working.",
+     "ru": "Моя карта не работает.",
+     "note": "Карта не проходит."
+    },
+    {
+     "id": "bank-bf7b7c9a",
+     "en": "The ATM ate my card.",
+     "ru": "Банкомат съел мою карту.",
+     "note": "Банкомат не вернул карту. Так говорят в жизни."
+    },
+    {
+     "id": "bank-9f1a05b9",
+     "en": "I'd like to exchange dollars.",
+     "ru": "Я хотел бы обменять доллары.",
+     "note": "В обменнике."
+    },
+    {
+     "id": "bank-0e6a90fd",
+     "en": "What's the exchange rate today?",
+     "ru": "Какой сегодня курс?",
+     "note": "Перед обменом."
+    },
+    {
+     "id": "bank-020264db",
+     "en": "Is there a fee?",
+     "ru": "Есть комиссия?",
+     "note": "Перед переводом или обменом."
+    },
+    {
+     "id": "bank-ae9072b3",
+     "en": "How long does a transfer take?",
+     "ru": "Сколько идёт перевод?",
+     "note": "Отправляешь деньги."
+    },
+    {
+     "id": "bank-a96e207b",
+     "en": "I haven't received the payment yet.",
+     "ru": "Я ещё не получил оплату.",
+     "note": "Клиент или сервис говорит, что заплатил."
+    },
+    {
+     "id": "bank-b9a77859",
+     "en": "Could you send me an invoice?",
+     "ru": "Можете прислать мне счёт?",
+     "note": "Нужен документ на оплату."
+    },
+    {
+     "id": "bank-076e2aae",
+     "en": "I'll send you an invoice today.",
+     "ru": "Я пришлю вам счёт сегодня.",
+     "note": "Ты выставляешь счёт клиенту."
+    },
+    {
+     "id": "bank-fcf7ee85",
+     "en": "Can I pay in cash?",
+     "ru": "Можно оплатить наличными?",
+     "note": "Перед оплатой."
+    },
+    {
+     "id": "bank-11b6b6a1",
+     "en": "Can I split the payment?",
+     "ru": "Можно разделить оплату?",
+     "note": "Хочешь заплатить частями или двумя картами."
+    },
+    {
+     "id": "bank-cb10362a",
+     "en": "I was charged twice.",
+     "ru": "С меня списали дважды.",
+     "note": "Ошибка при оплате."
+    },
+    {
+     "id": "bank-f843bd73",
+     "en": "I'd like a refund.",
+     "ru": "Я хотел бы вернуть деньги.",
+     "note": "Возврат за товар или услугу."
+    },
+    {
+     "id": "bank-51ef80c8",
+     "en": "How much do I owe you?",
+     "ru": "Сколько я вам должен?",
+     "note": "Хочешь расплатиться."
+    },
+    {
+     "id": "bank-e6ef6002",
+     "en": "Let's split the bill.",
+     "ru": "Давай разделим счёт.",
+     "note": "В кафе с друзьями."
+    },
+    {
+     "id": "bank-0f557223",
+     "en": "It's on me.",
+     "ru": "Я угощаю.",
+     "note": "Платишь за всех."
+    },
+    {
+     "id": "bank-608e7e9f",
+     "en": "That's a bit expensive for me.",
+     "ru": "Для меня это немного дорого.",
+     "note": "Мягко говоришь о цене."
+    }
+   ]
+  },
+  {
+   "id": "airport",
+   "name": "Аэропорт и самолёт",
+   "desc": "Регистрация, багаж, пересадка, задержка.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "airport-54548b09",
+     "en": "Where is the check-in desk?",
+     "ru": "Где стойка регистрации?",
+     "note": "В аэропорту."
+    },
+    {
+     "id": "airport-53c3f3b5",
+     "en": "I'd like a window seat, please.",
+     "ru": "Мне место у окна, пожалуйста.",
+     "note": "При регистрации. Проход — aisle seat."
+    },
+    {
+     "id": "airport-d2709517",
+     "en": "Can I take this as hand luggage?",
+     "ru": "Можно взять это как ручную кладь?",
+     "note": "Проверяешь сумку."
+    },
+    {
+     "id": "airport-71dfa71d",
+     "en": "I have one bag to check in.",
+     "ru": "У меня одна сумка в багаж.",
+     "note": "При регистрации."
+    },
+    {
+     "id": "airport-50c69a54",
+     "en": "Which gate is it?",
+     "ru": "Какой выход?",
+     "note": "Ищешь выход на посадку."
+    },
+    {
+     "id": "airport-c098632f",
+     "en": "Is the flight on time?",
+     "ru": "Рейс по расписанию?",
+     "note": "Проверяешь задержку."
+    },
+    {
+     "id": "airport-99aaabda",
+     "en": "My flight has been delayed.",
+     "ru": "Мой рейс задержали.",
+     "note": "Объясняешь кому-то ситуацию."
+    },
+    {
+     "id": "airport-f23443e8",
+     "en": "I missed my connection.",
+     "ru": "Я опоздал на пересадку.",
+     "note": "Нужна помощь у стойки авиакомпании."
+    },
+    {
+     "id": "airport-7b989114",
+     "en": "My luggage didn't arrive.",
+     "ru": "Мой багаж не прилетел.",
+     "note": "Сообщаешь о потере багажа."
+    },
+    {
+     "id": "airport-650341ee",
+     "en": "Where do I pick up my luggage?",
+     "ru": "Где получить багаж?",
+     "note": "После прилёта."
+    },
+    {
+     "id": "airport-0a3f635d",
+     "en": "I'm here on vacation.",
+     "ru": "Я здесь в отпуске.",
+     "note": "Вопрос на паспортном контроле."
+    },
+    {
+     "id": "airport-cf55eccf",
+     "en": "I'm staying for two weeks.",
+     "ru": "Я пробуду здесь две недели.",
+     "note": "Вопрос на паспортном контроле."
+    },
+    {
+     "id": "airport-4955f4f2",
+     "en": "I have nothing to declare.",
+     "ru": "Мне нечего декларировать.",
+     "note": "На таможне."
+    },
+    {
+     "id": "airport-93c9f9d8",
+     "en": "Could I have some water, please?",
+     "ru": "Можно воды, пожалуйста?",
+     "note": "В самолёте."
+    },
+    {
+     "id": "airport-90973752",
+     "en": "Excuse me, I think you're in my seat.",
+     "ru": "Извините, кажется, вы на моём месте.",
+     "note": "В самолёте."
+    },
+    {
+     "id": "airport-903fe28b",
+     "en": "Can I put my bag here?",
+     "ru": "Можно поставить сюда сумку?",
+     "note": "В самолёте или зале ожидания."
+    },
+    {
+     "id": "airport-343e8571",
+     "en": "How do I get to the city center from here?",
+     "ru": "Как отсюда добраться до центра?",
+     "note": "После прилёта."
+    }
+   ]
+  },
+  {
+   "id": "hotel",
+   "name": "Отель и жильё в поездке",
+   "desc": "Заселиться, попросить, пожаловаться.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "hotel-f75c7286",
+     "en": "I have a reservation under the name...",
+     "ru": "У меня бронь на имя...",
+     "note": "При заселении. Дальше называешь фамилию."
+    },
+    {
+     "id": "hotel-0a43d534",
+     "en": "What time is check-out?",
+     "ru": "Во сколько выезд?",
+     "note": "Узнаёшь время."
+    },
+    {
+     "id": "hotel-2f27d9a8",
+     "en": "Can I leave my bags here?",
+     "ru": "Можно оставить здесь сумки?",
+     "note": "Приехал рано или уезжаешь поздно."
+    },
+    {
+     "id": "hotel-40816f20",
+     "en": "Is breakfast included?",
+     "ru": "Завтрак включён?",
+     "note": "Уточняешь условия."
+    },
+    {
+     "id": "hotel-eb15d629",
+     "en": "What's the Wi-Fi password?",
+     "ru": "Какой пароль от вайфая?",
+     "note": "Самый частый вопрос в отеле."
+    },
+    {
+     "id": "hotel-325ff5cd",
+     "en": "The air conditioning doesn't work.",
+     "ru": "Кондиционер не работает.",
+     "note": "Жалоба на номер."
+    },
+    {
+     "id": "hotel-c37c5f4d",
+     "en": "Could I have an extra towel?",
+     "ru": "Можно ещё одно полотенце?",
+     "note": "Просьба на ресепшене."
+    },
+    {
+     "id": "hotel-5bf2f655",
+     "en": "The room is too noisy.",
+     "ru": "В номере слишком шумно.",
+     "note": "Хочешь сменить номер."
+    },
+    {
+     "id": "hotel-c3335d3d",
+     "en": "Could I change rooms?",
+     "ru": "Можно поменять номер?",
+     "note": "Номер не устраивает."
+    },
+    {
+     "id": "hotel-ade85b2c",
+     "en": "Could you call a taxi for me?",
+     "ru": "Можете вызвать мне такси?",
+     "note": "На ресепшене."
+    },
+    {
+     "id": "hotel-5dcd0098",
+     "en": "Can I check out late?",
+     "ru": "Можно выехать позже?",
+     "note": "Хочешь задержаться."
+    },
+    {
+     "id": "hotel-f50f2814",
+     "en": "Could you recommend a good place to eat nearby?",
+     "ru": "Посоветуете хорошее место поесть рядом?",
+     "note": "Спрашиваешь у ресепшена."
+    },
+    {
+     "id": "hotel-05096818",
+     "en": "I'd like to extend my stay.",
+     "ru": "Я хотел бы продлить проживание.",
+     "note": "Остаёшься дольше."
+    }
+   ]
+  },
+  {
+   "id": "sport",
+   "name": "Спорт и бег",
+   "desc": "Спортзал, тренировка, пробежка.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "sport-6f66fbe0",
+     "en": "I go running every other day.",
+     "ru": "Я бегаю через день.",
+     "note": "Рассказываешь о своих тренировках."
+    },
+    {
+     "id": "sport-fa4d1f40",
+     "en": "How much is a monthly membership?",
+     "ru": "Сколько стоит абонемент на месяц?",
+     "note": "В спортзале."
+    },
+    {
+     "id": "sport-b74b068b",
+     "en": "Is there a trial session?",
+     "ru": "Есть пробное занятие?",
+     "note": "Хочешь попробовать зал."
+    },
+    {
+     "id": "sport-9695dc62",
+     "en": "Is anyone using this?",
+     "ru": "Этим кто-то пользуется?",
+     "note": "Тренажёр или скамья в зале."
+    },
+    {
+     "id": "sport-fdec3c50",
+     "en": "Can I work in with you?",
+     "ru": "Можно я буду подходить по очереди с вами?",
+     "note": "Хочешь делать подходы на том же тренажёре."
+    },
+    {
+     "id": "sport-1792fe95",
+     "en": "How many sets do you have left?",
+     "ru": "Сколько подходов у вас осталось?",
+     "note": "Ждёшь тренажёр."
+    },
+    {
+     "id": "sport-8a5710e0",
+     "en": "I'm a bit out of shape.",
+     "ru": "Я немного не в форме.",
+     "note": "Говоришь о своей физической форме."
+    },
+    {
+     "id": "sport-7d03d798",
+     "en": "I ran five kilometers today.",
+     "ru": "Сегодня я пробежал пять километров.",
+     "note": "Рассказываешь о пробежке."
+    },
+    {
+     "id": "sport-96f524a5",
+     "en": "I'm training for a half marathon.",
+     "ru": "Я готовлюсь к полумарафону.",
+     "note": "Рассказываешь о цели."
+    },
+    {
+     "id": "sport-86b07d28",
+     "en": "My legs are sore.",
+     "ru": "У меня болят ноги после тренировки.",
+     "note": "Мышцы болят после нагрузки."
+    },
+    {
+     "id": "sport-bddf583b",
+     "en": "I need to warm up first.",
+     "ru": "Сначала мне нужно размяться.",
+     "note": "Перед тренировкой."
+    },
+    {
+     "id": "sport-60671b5b",
+     "en": "Let's go for a run together.",
+     "ru": "Давай вместе пробежимся.",
+     "note": "Предлагаешь пробежку."
+    },
+    {
+     "id": "sport-e2062c8a",
+     "en": "What's your pace?",
+     "ru": "Какой у тебя темп?",
+     "note": "Говоришь с другим бегуном."
+    },
+    {
+     "id": "sport-0c8b45fe",
+     "en": "I listen to podcasts when I run.",
+     "ru": "Я слушаю подкасты, когда бегаю.",
+     "note": "Рассказываешь о привычках."
+    }
+   ]
+  },
+  {
+   "id": "phone",
+   "name": "Телефонный звонок",
+   "desc": "Позвонить, представиться, попросить перезвонить.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "phone-206b01ee",
+     "en": "Hi, this is Alex calling.",
+     "ru": "Здравствуйте, это Алекс.",
+     "note": "Начало звонка. Подставь своё имя."
+    },
+    {
+     "id": "phone-84b21021",
+     "en": "Could I speak to the manager, please?",
+     "ru": "Можно поговорить с менеджером?",
+     "note": "Звонишь в компанию."
+    },
+    {
+     "id": "phone-d5c6b46f",
+     "en": "I'm calling about...",
+     "ru": "Я звоню по поводу...",
+     "note": "Объясняешь цель звонка."
+    },
+    {
+     "id": "phone-ac9e4569",
+     "en": "Sorry, I think I have the wrong number.",
+     "ru": "Извините, кажется, я ошибся номером.",
+     "note": "Попал не туда."
+    },
+    {
+     "id": "phone-a007847b",
+     "en": "Could you call me back later?",
+     "ru": "Можете перезвонить мне позже?",
+     "note": "Сейчас неудобно говорить."
+    },
+    {
+     "id": "phone-1c6bff80",
+     "en": "I'll call you back in ten minutes.",
+     "ru": "Я перезвоню через десять минут.",
+     "note": "Нужно время."
+    },
+    {
+     "id": "phone-6ab919a8",
+     "en": "Sorry, you're breaking up.",
+     "ru": "Извините, вас плохо слышно. / Связь прерывается.",
+     "note": "Плохая связь."
+    },
+    {
+     "id": "phone-9198ed5e",
+     "en": "Can I leave a message?",
+     "ru": "Можно оставить сообщение?",
+     "note": "Нужного человека нет на месте."
+    },
+    {
+     "id": "phone-bcf8d85c",
+     "en": "Could you text me the address?",
+     "ru": "Можете прислать адрес сообщением?",
+     "note": "Не хочешь записывать на слух."
+    },
+    {
+     "id": "phone-518311f8",
+     "en": "Hold on a second, please.",
+     "ru": "Подождите секунду, пожалуйста.",
+     "note": "Нужно отвлечься во время звонка."
+    },
+    {
+     "id": "phone-c446f252",
+     "en": "Thanks for calling.",
+     "ru": "Спасибо за звонок.",
+     "note": "Конец разговора."
+    },
+    {
+     "id": "phone-fe6dc593",
+     "en": "I missed your call.",
+     "ru": "Я пропустил ваш звонок.",
+     "note": "Перезваниваешь."
+    }
+   ]
+  },
+  {
+   "id": "upwork",
+   "name": "Переписка с клиентом",
+   "desc": "Отклик, обсуждение заказа, сдача работы в переписке.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "upwork-19c976a7",
+     "en": "Hi! I saw your job post and I'd love to help.",
+     "ru": "Привет! Увидел ваше объявление и с радостью помогу.",
+     "note": "Начало отклика на заказ."
+    },
+    {
+     "id": "upwork-02e43320",
+     "en": "I've edited over fifty short videos for podcasts.",
+     "ru": "Я смонтировал больше пятидесяти коротких видео для подкастов.",
+     "note": "Рассказываешь об опыте. Подставь свою цифру."
+    },
+    {
+     "id": "upwork-924ebab5",
+     "en": "Here's a link to my portfolio.",
+     "ru": "Вот ссылка на моё портфолио.",
+     "note": "Показываешь примеры работ."
+    },
+    {
+     "id": "upwork-cc5c7336",
+     "en": "Could you share the raw footage?",
+     "ru": "Можете прислать исходники?",
+     "note": "Нужны материалы для монтажа."
+    },
+    {
+     "id": "upwork-7a096f37",
+     "en": "What style are you looking for?",
+     "ru": "Какой стиль вы хотите?",
+     "note": "Уточняешь задачу."
+    },
+    {
+     "id": "upwork-95df6682",
+     "en": "Do you have brand colors or fonts?",
+     "ru": "У вас есть фирменные цвета или шрифты?",
+     "note": "Подготовка к монтажу."
+    },
+    {
+     "id": "upwork-f47718d8",
+     "en": "I can start right away.",
+     "ru": "Я могу начать сразу.",
+     "note": "Готов взять заказ."
+    },
+    {
+     "id": "upwork-2a09432c",
+     "en": "Would you like a free test edit?",
+     "ru": "Хотите бесплатный тестовый монтаж?",
+     "note": "Предлагаешь показать уровень."
+    },
+    {
+     "id": "upwork-be86039d",
+     "en": "Sorry for the late reply.",
+     "ru": "Извините за поздний ответ.",
+     "note": "Ответил не сразу."
+    },
+    {
+     "id": "upwork-3e9dcf36",
+     "en": "I'm working on it now.",
+     "ru": "Я сейчас над этим работаю.",
+     "note": "Клиент спрашивает о статусе."
+    },
+    {
+     "id": "upwork-13a92229",
+     "en": "It will be ready by tomorrow morning.",
+     "ru": "Будет готово к завтрашнему утру.",
+     "note": "Называешь срок."
+    },
+    {
+     "id": "upwork-8319d1e5",
+     "en": "I've uploaded the final version.",
+     "ru": "Я загрузил финальную версию.",
+     "note": "Сдаёшь работу."
+    },
+    {
+     "id": "upwork-2756050d",
+     "en": "Please let me know if you need any changes.",
+     "ru": "Напишите, если нужны какие-то правки.",
+     "note": "После сдачи."
+    },
+    {
+     "id": "upwork-bb373a65",
+     "en": "Thanks for the feedback!",
+     "ru": "Спасибо за отзыв! / Спасибо за замечания!",
+     "note": "Клиент прислал правки или отзыв."
+    },
+    {
+     "id": "upwork-c4d21318",
+     "en": "I'd be happy to work with you again.",
+     "ru": "Буду рад поработать с вами снова.",
+     "note": "Заказ закончен."
+    },
+    {
+     "id": "upwork-3505d6ea",
+     "en": "Could you leave a review?",
+     "ru": "Можете оставить отзыв?",
+     "note": "Просишь отзыв на платформе."
+    }
+   ]
+  },
+  {
+   "id": "plans",
+   "name": "Планы и встречи",
+   "desc": "Договориться, перенести, опоздать.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "plans-cf89dafd",
+     "en": "Are you free this weekend?",
+     "ru": "Ты свободен в эти выходные?",
+     "note": "Предлагаешь встретиться."
+    },
+    {
+     "id": "plans-4c4f7445",
+     "en": "Do you want to grab a coffee?",
+     "ru": "Хочешь выпить кофе?",
+     "note": "Неформально зовёшь встретиться."
+    },
+    {
+     "id": "plans-50b2159c",
+     "en": "What time works for you?",
+     "ru": "Во сколько тебе удобно?",
+     "note": "Выбираете время."
+    },
+    {
+     "id": "plans-a082a19f",
+     "en": "How about Saturday at six?",
+     "ru": "Как насчёт субботы в шесть?",
+     "note": "Предлагаешь время."
+    },
+    {
+     "id": "plans-c5687c2f",
+     "en": "Let's meet at the entrance.",
+     "ru": "Давай встретимся у входа.",
+     "note": "Договариваетесь о месте."
+    },
+    {
+     "id": "plans-839babe9",
+     "en": "I'm running a bit late.",
+     "ru": "Я немного опаздываю.",
+     "note": "Пишешь, что задерживаешься."
+    },
+    {
+     "id": "plans-3fa01932",
+     "en": "I'll be there in ten minutes.",
+     "ru": "Буду через десять минут.",
+     "note": "Сообщаешь, когда придёшь."
+    },
+    {
+     "id": "plans-e00ca8eb",
+     "en": "Something came up.",
+     "ru": "У меня кое-что случилось. / Появились дела.",
+     "note": "Не можешь прийти, без подробностей."
+    },
+    {
+     "id": "plans-2ae586f9",
+     "en": "Can we reschedule?",
+     "ru": "Можем перенести?",
+     "note": "Нужно другое время."
+    },
+    {
+     "id": "plans-18c31a1d",
+     "en": "I'm afraid I can't make it.",
+     "ru": "Боюсь, я не смогу прийти.",
+     "note": "Вежливо отказываешься."
+    },
+    {
+     "id": "plans-a6183871",
+     "en": "Let me check my calendar.",
+     "ru": "Дай проверю календарь.",
+     "note": "Не знаешь, свободен ли."
+    },
+    {
+     "id": "plans-8a501afc",
+     "en": "I'm on my way.",
+     "ru": "Я уже еду. / Я в пути.",
+     "note": "Вышел из дома."
+    },
+    {
+     "id": "plans-149a5e12",
+     "en": "I'm here. Where are you?",
+     "ru": "Я на месте. Ты где?",
+     "note": "Пришёл на встречу."
+    },
+    {
+     "id": "plans-5a2417fa",
+     "en": "Let me know when you're free.",
+     "ru": "Напиши, когда будешь свободен.",
+     "note": "Не договорились о времени."
+    }
+   ]
+  },
+  {
+   "id": "opinion",
+   "name": "Мнение и чувства",
+   "desc": "Сказать, что думаешь и чувствуешь.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "opinion-ce435e14",
+     "en": "I think so.",
+     "ru": "Думаю, да.",
+     "note": "Соглашаешься, но без полной уверенности."
+    },
+    {
+     "id": "opinion-5c4ceb21",
+     "en": "I don't think so.",
+     "ru": "Не думаю. / Думаю, нет.",
+     "note": "Мягкое несогласие."
+    },
+    {
+     "id": "opinion-2d8d2b23",
+     "en": "In my opinion...",
+     "ru": "По-моему...",
+     "note": "Начинаешь высказывать мнение."
+    },
+    {
+     "id": "opinion-c21017fb",
+     "en": "I see what you mean, but...",
+     "ru": "Понимаю, о чём ты, но...",
+     "note": "Вежливо не соглашаешься."
+    },
+    {
+     "id": "opinion-9367b292",
+     "en": "I totally agree.",
+     "ru": "Полностью согласен.",
+     "note": "Сильное согласие."
+    },
+    {
+     "id": "opinion-38b97486",
+     "en": "I'm not sure about that.",
+     "ru": "Насчёт этого я не уверен.",
+     "note": "Сомневаешься."
+    },
+    {
+     "id": "opinion-38ec09d9",
+     "en": "I'm tired today.",
+     "ru": "Я сегодня устал.",
+     "note": "Говоришь о своём состоянии."
+    },
+    {
+     "id": "opinion-d428a0f1",
+     "en": "I'm a bit stressed out.",
+     "ru": "Я немного на нервах.",
+     "note": "Много работы или проблем."
+    },
+    {
+     "id": "opinion-083ece46",
+     "en": "I'm really happy about it.",
+     "ru": "Я очень этому рад.",
+     "note": "Хорошая новость."
+    },
+    {
+     "id": "opinion-10eb94a8",
+     "en": "I'm worried about it.",
+     "ru": "Я из-за этого переживаю.",
+     "note": "Что-то беспокоит."
+    },
+    {
+     "id": "opinion-e9d35016",
+     "en": "It's not a big deal.",
+     "ru": "Ничего страшного. / Это не проблема.",
+     "note": "Успокаиваешь или снимаешь напряжение."
+    },
+    {
+     "id": "opinion-ad3953be",
+     "en": "I can't wait!",
+     "ru": "Не могу дождаться!",
+     "note": "Очень ждёшь события."
+    },
+    {
+     "id": "opinion-db3a9be3",
+     "en": "I'm bored.",
+     "ru": "Мне скучно.",
+     "note": "Нечего делать."
+    },
+    {
+     "id": "opinion-c72ddd2f",
+     "en": "That's annoying.",
+     "ru": "Это раздражает.",
+     "note": "Что-то мешает."
+    },
+    {
+     "id": "opinion-766eb9c9",
+     "en": "I changed my mind.",
+     "ru": "Я передумал.",
+     "note": "Изменил решение."
+    },
+    {
+     "id": "opinion-b4227cd8",
+     "en": "I'm proud of you.",
+     "ru": "Я горжусь тобой.",
+     "note": "Поддерживаешь близкого человека."
+    }
+   ]
+  },
+  {
+   "id": "smalltalk",
+   "name": "Погода и болтовня",
+   "desc": "Лёгкий разговор ни о чём, чтобы не было неловкой тишины.",
+   "source": "starter",
+   "cards": [
+    {
+     "id": "smalltalk-09072a3f",
+     "en": "Nice weather today, isn't it?",
+     "ru": "Сегодня хорошая погода, правда?",
+     "note": "Начало лёгкого разговора."
+    },
+    {
+     "id": "smalltalk-1a318195",
+     "en": "It's freezing outside.",
+     "ru": "На улице ужасно холодно.",
+     "note": "Зимой."
+    },
+    {
+     "id": "smalltalk-209044c7",
+     "en": "It looks like it's going to rain.",
+     "ru": "Похоже, будет дождь.",
+     "note": "Смотришь на небо."
+    },
+    {
+     "id": "smalltalk-99f45879",
+     "en": "It's so hot today.",
+     "ru": "Сегодня так жарко.",
+     "note": "Летом."
+    },
+    {
+     "id": "smalltalk-c19d0a92",
+     "en": "How was your weekend?",
+     "ru": "Как прошли выходные?",
+     "note": "В понедельник с коллегой или знакомым."
+    },
+    {
+     "id": "smalltalk-74572a8a",
+     "en": "Did you do anything fun?",
+     "ru": "Делал что-нибудь интересное?",
+     "note": "Продолжаешь разговор про выходные."
+    },
+    {
+     "id": "smalltalk-3a19512e",
+     "en": "Busy day?",
+     "ru": "Тяжёлый день? / Много дел?",
+     "note": "Коротко спрашиваешь знакомого."
+    },
+    {
+     "id": "smalltalk-fa175aa4",
+     "en": "Long time no see!",
+     "ru": "Сто лет не виделись!",
+     "note": "Встретил знакомого после долгого перерыва."
+    },
+    {
+     "id": "smalltalk-3e576365",
+     "en": "What have you been up to?",
+     "ru": "Чем занимался всё это время?",
+     "note": "Давно не виделись."
+    },
+    {
+     "id": "smalltalk-1fe7ed73",
+     "en": "Have you been here before?",
+     "ru": "Ты здесь уже бывал?",
+     "note": "В кафе, на мероприятии."
+    },
+    {
+     "id": "smalltalk-544ac5d4",
+     "en": "How do you know each other?",
+     "ru": "Откуда вы знаете друг друга?",
+     "note": "Знакомишься с друзьями друзей."
+    },
+    {
+     "id": "smalltalk-58822c43",
+     "en": "Any plans for the holidays?",
+     "ru": "Есть планы на праздники?",
+     "note": "Перед праздниками."
+    },
+    {
+     "id": "smalltalk-4642c8cc",
+     "en": "It was good to see you.",
+     "ru": "Было приятно тебя увидеть.",
+     "note": "Прощаешься."
+    }
+   ]
+  }
+ ]
+}
