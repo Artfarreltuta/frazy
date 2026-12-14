@@ -21,7 +21,7 @@
     }
   };
 
-  const DEFAULT_SETTINGS = { newPerDay: 15, direction: 'ru-en', rate: 0.9, voiceURI: '', autoSpeak: true, disabled: { tat2: true, tat3: true, tat4: true, tat5: true, tat6: true } };
+  const DEFAULT_SETTINGS = { newPerDay: 15, direction: 'ru-en', rate: 0.9, voiceURI: '', autoSpeak: true, neural: true, disabled: { tat2: true, tat3: true, tat4: true, tat5: true, tat6: true } };
   let settings = Object.assign({}, DEFAULT_SETTINGS, store.get('settings', {}));
   let progress = store.get('progress', {});      // id -> { c: карточка FSRS, u: время изменения }
   let userDecks = store.get('userDecks', []);    // свои и загруженные колоды
@@ -93,14 +93,26 @@
     return (days / 365).toFixed(1) + ' г';
   }
 
+  // ---------- Значки ----------
+  const ICONS = {
+    speak: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'
+  };
+  function icon(name) {
+    const t = document.createElement('template'); // строки только наши, из ICONS
+    t.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+    return t.content.firstChild;
+  }
+  const DECK_EMOJI = { help: '🆘', react: '💬', cafe: '☕', taxi: '🚕', meet: '👋', shop: '🛒', home: '🏠', client: '🎬',
+    doctor: '🩺', bank: '💳', airport: '✈️', hotel: '🏨', sport: '🏃', phone: '📞', upwork: '💼', plans: '📅', opinion: '💭', smalltalk: '☀️' };
+  function deckEmoji(d) {
+    return DECK_EMOJI[d.id] || ({ tatoeba: '📚', user: '✍️', import: '📥' })[d.source] || '🗂️';
+  }
+
   // ---------- Колоды ----------
   function allDecks() { return starterDecks.concat(userDecks); }
   function isEnabled(deck) { return !settings.disabled[deck.id]; }
-  function cardIndex() {
-    const map = new Map();
-    for (const d of allDecks()) for (const c of d.cards) map.set(c.id, { card: c, deck: d });
-    return map;
-  }
   function deckCounts(deck, now) {
     let due = 0, fresh = 0, learned = 0;
     for (const c of deck.cards) {
@@ -110,12 +122,39 @@
     }
     return { due, fresh, learned, total: deck.cards.length };
   }
+  function bar(value, max) {
+    const pct = max ? Math.min(100, Math.round(value / max * 100)) : 0;
+    return h('div', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' }));
+  }
 
   // ---------- Озвучка ----------
+  // На iPhone среди голосов есть «шуточные» и старые синтетические. Прячем их,
+  // а остальные сортируем: премиум, улучшенные, обычные; американские и британские выше.
+  const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|deranged|hysterical)\b/i;
+  const NICE = ['ava', 'zoe', 'evan', 'nathan', 'noelle', 'joelle', 'samantha', 'allison', 'susan', 'tom', 'serena', 'daniel', 'kate', 'oliver', 'karen', 'moira', 'tessa', 'alex'];
+  function voiceQuality(v) {
+    const id = (v.voiceURI || '') + ' ' + v.name;
+    if (/eloquence/i.test(id) || NOVELTY.test(v.name)) return 0;
+    if (/premium|премиум|natural/i.test(id)) return 3;
+    if (/enhanced|улучш|siri|google/i.test(id)) return 2;
+    return 1;
+  }
+  const QUALITY_NAME = { 3: 'премиум', 2: 'улучшенный', 1: 'обычный' };
+  function voiceScore(v) {
+    const q = voiceQuality(v);
+    if (!q) return -1;
+    const loc = /en[-_]us/i.test(v.lang) ? 3 : /en[-_]gb/i.test(v.lang) ? 2 : 1;
+    const n = NICE.findIndex(x => v.name.toLowerCase().startsWith(x));
+    return q * 100 + loc * 10 + (n < 0 ? 0 : (NICE.length - n) / NICE.length * 9);
+  }
   let voices = [];
   function loadVoices() {
     if (!('speechSynthesis' in window)) return;
-    voices = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+    const seen = new Set();
+    voices = speechSynthesis.getVoices()
+      .filter(v => /^en[-_]/i.test(v.lang) && !seen.has(v.voiceURI) && seen.add(v.voiceURI))
+      .filter(v => voiceScore(v) >= 0)
+      .sort((a, b) => voiceScore(b) - voiceScore(a));
   }
   if ('speechSynthesis' in window) {
     loadVoices();
@@ -123,12 +162,29 @@
   }
   function pickVoice() {
     if (!voices.length) loadVoices();
-    return voices.find(v => v.voiceURI === settings.voiceURI)
-      || voices.find(v => v.lang === 'en-US' && /samantha|alex|google/i.test(v.name))
-      || voices.find(v => v.lang === 'en-US') || voices[0] || null;
+    return voices.find(v => v.voiceURI === settings.voiceURI) || voices[0] || null;
   }
-  function speak(text) {
+  function voiceLabel(v) { return v.name.replace(/\s*\((enhanced|premium|улучшенное качество|высокое качество)\)/i, '') + ' — ' + QUALITY_NAME[voiceQuality(v)] + ' (' + v.lang.replace('_', '-') + ')'; }
+  // Нейросетевые записи: audio/<a>.mp3, где a хранится в карточке. Если записи нет — голос телефона.
+  const player = typeof Audio !== 'undefined' ? new Audio() : null;
+  function speak(x) {
+    const text = typeof x === 'string' ? x : x.en;
+    const a = typeof x === 'string' ? null : x.a;
+    if (a && settings.neural !== false && player) {
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      player.pause();
+      player.src = 'audio/' + a + '.mp3';
+      player.playbackRate = settings.rate;
+      player.preservesPitch = true;
+      const p = player.play();
+      if (p && p.catch) p.catch(() => speakTTS(text));
+      return;
+    }
+    speakTTS(text);
+  }
+  function speakTTS(text) {
     if (!('speechSynthesis' in window)) { toast('Озвучка не поддерживается в этом браузере'); return; }
+    if (player) player.pause();
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     const v = pickVoice();
@@ -136,15 +192,15 @@
     u.rate = settings.rate;
     speechSynthesis.speak(u);
   }
-  function speakBtn(text) {
-    return h('button', { class: 'speak', 'aria-label': 'Озвучить', onclick: (e) => { e.stopPropagation(); speak(text); } }, '🔊');
+  function speakBtn(x, small) {
+    return h('button', { class: 'speak' + (small ? ' sm' : ''), 'aria-label': 'Озвучить', onclick: (e) => { e.stopPropagation(); speak(x); } }, icon('speak'));
   }
 
   // ---------- Очередь повторений ----------
-  function buildQueue() {
+  function buildQueue(extraNew) {
     const now = new Date();
     const due = [], fresh = [];
-    let newLeft = Math.max(0, settings.newPerDay - todayStats().n);
+    let newLeft = Math.max(0, settings.newPerDay - todayStats().n) + (extraNew || 0);
     for (const d of allDecks()) {
       if (!isEnabled(d)) continue;
       for (const c of d.cards) {
@@ -167,6 +223,7 @@
       for (let k = 0; k < 3 && i < due.length; k++) queue.push(due[i++]);
       if (j < picked.length) queue.push(picked[j++]);
     }
+    queue.freshLeft = fresh.length - picked.length;
     return queue;
   }
 
@@ -174,6 +231,7 @@
   let currentTab = 'home';
   function setTab(tab) {
     currentTab = tab;
+    studyKeys = null;
     document.body.classList.remove('studying');
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     ({ home: viewHome, decks: viewDecks, add: viewAdd, settings: viewSettings })[tab]();
@@ -183,55 +241,68 @@
   });
 
   function viewHome() {
-    const now = new Date();
     const queue = buildQueue();
     const dueCount = queue.filter(q => !q.isNew).length;
     const newCount = queue.filter(q => q.isNew).length;
     const s = todayStats();
     const st = streak();
     let learned = 0; for (const id in progress) learned++;
+    const decks = allDecks(); const on = decks.filter(isEnabled).length;
+
+    const hero = queue.length
+      ? h('div', { class: 'hero' },
+          h('div', { class: 'label' }, 'На сегодня'),
+          h('div', { class: 'nums' },
+            h('div', null, h('b', null, dueCount), h('span', null, 'повторить')),
+            h('div', null, h('b', null, newCount), h('span', null, plural(newCount, 'новая', 'новые', 'новых')))),
+          h('button', { class: 'btn-main', onclick: () => startStudy() }, s.r ? 'Продолжить' : 'Начать'),
+          s.r ? [bar(s.r, s.r + queue.length), h('div', { class: 'label' }, 'Сделано сегодня: ' + s.r)] : null)
+      : h('div', { class: 'hero' },
+          h('div', { class: 'done' }, s.r ? 'На сегодня всё 🎉' : 'Нечего повторять'),
+          h('div', { class: 'label' }, s.r
+            ? 'Ты повторил ' + s.r + ' ' + plural(s.r, 'карточку', 'карточки', 'карточек') + '. Новые повторения появятся завтра.'
+            : 'Включи колоды во вкладке «Колоды».'),
+          queue.freshLeft > 0 ? h('p', null, h('button', { class: 'btn-main', onclick: () => startStudy(5) }, 'Ещё 5 новых фраз')) : null);
+
     render(
-      h('h1', null, 'Фразы'),
-      h('p', { class: 'muted' }, 'Английский по ситуациям. Говори ответ вслух, потом проверяй.'),
-      h('div', { class: 'stats' },
-        h('div', { class: 'stat' }, h('b', null, dueCount), h('span', null, 'повторить')),
-        h('div', { class: 'stat' }, h('b', null, newCount), h('span', null, 'новых')),
-        h('div', { class: 'stat' }, h('b', null, st), h('span', null, plural(st, 'день подряд', 'дня подряд', 'дней подряд')))
-      ),
-      h('button', { class: 'btn-main', disabled: queue.length === 0, onclick: () => startStudy() },
-        queue.length ? 'Начать (' + queue.length + ')' : 'На сегодня всё'),
-      queue.length === 0 ? h('p', { class: 'muted hint' },
-        s.r ? 'Сегодня ты повторил ' + s.r + ' ' + plural(s.r, 'карточку', 'карточки', 'карточек') + '. Возвращайся завтра.'
-            : 'Включи колоды во вкладке «Колоды» или добавь новых в «Настройках».') : null,
-      h('div', { class: 'box' },
-        h('div', null, 'Сегодня: ' + s.r + ' ' + plural(s.r, 'повторение', 'повторения', 'повторений') + ', ' + s.n + ' ' + plural(s.n, 'новая фраза', 'новые фразы', 'новых фраз')),
-        h('div', { class: 'muted small' }, 'Всего в работе: ' + learned + '. Новых в день: ' + settings.newPerDay + '.')
-      ),
-      h('h2', null, 'Колоды'),
-      allDecks().map(d => deckRow(d, now))
-    );
+      h('div', { class: 'top' },
+        h('h1', null, 'Фразы'),
+        h('span', { class: 'streak', title: 'Дней подряд' }, '🔥 ' + st + ' ' + plural(st, 'день', 'дня', 'дней'))),
+      h('p', { class: 'muted' }, 'Скажи фразу вслух, потом проверь себя.'),
+      hero,
+      h('div', { class: 'tiles' },
+        h('button', { class: 'tile', onclick: () => setTab('decks') }, h('b', null, learned), h('span', null, 'фраз в работе')),
+        h('button', { class: 'tile', onclick: () => setTab('decks') }, h('b', null, on + ' из ' + decks.length), h('span', null, 'колод включено ›'))),
+      h('p', { class: 'muted small center' }, 'Новых фраз в день: ' + settings.newPerDay + '. Меняется в настройках.'));
   }
 
-  function deckRow(d, now) {
-    const c = deckCounts(d, now || new Date());
+  function deckRow(d) {
+    const c = deckCounts(d, new Date());
+    const row = h('div', { class: 'deck' + (isEnabled(d) ? '' : ' off') });
     const sw = h('input', { type: 'checkbox', checked: isEnabled(d), onchange: (e) => {
       if (e.target.checked) delete settings.disabled[d.id]; else settings.disabled[d.id] = true;
-      saveSettings(); if (currentTab === 'home') viewHome();
+      row.classList.toggle('off', !e.target.checked);
+      saveSettings();
     } });
-    return h('div', { class: 'deck' },
+    row.append(
+      h('div', { class: 'ico', onclick: () => viewDeck(d) }, deckEmoji(d)),
       h('div', { class: 'info', onclick: () => viewDeck(d) },
         h('div', { class: 'name' }, d.name),
-        h('div', { class: 'meta' }, c.total + ' фраз · выучено ' + c.learned + (c.due ? ' · повторить ' + c.due : ''))),
-      h('label', { class: 'switch', 'aria-label': 'Учить эту колоду' }, sw, h('span'))
-    );
+        h('div', { class: 'meta' }, c.total + ' ' + plural(c.total, 'фраза', 'фразы', 'фраз') + ' · выучено ' + c.learned + (c.due ? ' · повторить ' + c.due : '')),
+        bar(c.learned, c.total)),
+      h('label', { class: 'switch', 'aria-label': 'Учить эту колоду' }, sw, h('span')));
+    return row;
   }
 
   // ---------- Тренировка ----------
   let session = null;
-  function startStudy() {
-    const queue = buildQueue();
+  let studyKeys = null;
+  document.addEventListener('keydown', (e) => { if (studyKeys && !e.metaKey && !e.ctrlKey) studyKeys(e); });
+
+  function startStudy(extraNew) {
+    const queue = buildQueue(extraNew);
     if (!queue.length) return;
-    session = { queue, done: 0 };
+    session = { queue, done: 0, total: queue.length };
     document.body.classList.add('studying');
     showCard();
   }
@@ -242,41 +313,53 @@
     const c = item.card;
     const ruFirst = settings.direction === 'ru-en';
     const header = h('div', { class: 'study-top' },
-      h('button', { class: 'back', onclick: () => { session = null; setTab('home'); } }, '‹ Выйти'),
-      h('span', { class: 'muted small' }, 'Осталось: ' + session.queue.length));
+      h('button', { class: 'close', 'aria-label': 'Выйти', onclick: () => { session = null; setTab('home'); } }, icon('close')),
+      bar(session.done, session.done + session.queue.length),
+      h('span', { class: 'count' }, session.queue.length));
     const front = ruFirst
       ? [h('div', { class: 'q' }, c.ru), c.note ? h('div', { class: 'note' }, '💡 ' + c.note) : null]
-      : [h('div', { class: 'row' }, h('div', { class: 'q', style: 'flex:1' }, c.en), speakBtn(c.en))];
-    const flash = h('div', { class: 'flash' },
-      h('span', { class: 'chip' }, item.deck.name + (item.isNew ? ' · новая' : '')),
-      front);
-    const reveal = h('button', { class: 'btn-main', onclick: () => showAnswer(item, flash, reveal) }, 'Показать ответ');
-    render(header, flash,
-      h('div', { class: 'hint' }, reveal),
-      h('p', { class: 'muted small hint' }, ruFirst ? 'Сначала скажи фразу по-английски вслух.' : 'Скажи вслух, что это значит.'));
-    if (!ruFirst && settings.autoSpeak) speak(c.en);
+      : [h('div', { class: 'row' }, h('div', { class: 'q', style: 'flex:1' }, c.en), speakBtn(c))];
+    const body = h('div', { class: 'grow' }, front);
+    const tapHint = h('div', { class: 'tap-hint' }, ruFirst ? 'Скажи по-английски вслух, потом нажми на карточку' : 'Скажи вслух, что это значит, потом нажми на карточку');
+    let opened = false;
+    const open = () => { if (opened) return; opened = true; showAnswer(item, flash, body, tapHint, dock); };
+    const flash = h('div', { class: 'flash', onclick: open },
+      h('div', { class: 'row', style: 'flex:none' },
+        h('span', { class: 'chip', style: 'flex:none' }, deckEmoji(item.deck) + ' ' + item.deck.name),
+        item.isNew ? h('span', { class: 'chip new', style: 'flex:none' }, 'новая') : null),
+      body, tapHint);
+    const dock = h('div', { class: 'dock' }, h('div', null, h('button', { class: 'btn-main', onclick: open }, 'Показать ответ')));
+    render(header, flash, dock);
+    studyKeys = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); open(); } };
+    if (!ruFirst && settings.autoSpeak) speak(c);
   }
 
-  function showAnswer(item, flash, reveal) {
+  function showAnswer(item, flash, body, tapHint, dock) {
     const c = item.card;
     const ruFirst = settings.direction === 'ru-en';
-    flash.append(h('div', { class: 'sep' }));
-    if (ruFirst) flash.append(h('div', { class: 'row' }, h('div', { class: 'a', style: 'flex:1' }, c.en), speakBtn(c.en)));
+    flash.classList.add('open');
+    tapHint.remove();
+    body.append(h('div', { class: 'sep' }));
+    if (ruFirst) body.append(h('div', { class: 'row a-wrap' }, h('div', { class: 'a', style: 'flex:1' }, c.en), speakBtn(c)));
     else {
-      flash.append(h('div', { class: 'a' }, c.ru));
-      if (c.note) flash.append(h('div', { class: 'note' }, '💡 ' + c.note));
+      body.append(h('div', { class: 'a-wrap' }, h('div', { class: 'a' }, c.ru)));
+      if (c.note) body.append(h('div', { class: 'note' }, '💡 ' + c.note));
     }
-    if (ruFirst && settings.autoSpeak) speak(c.en);
+    if (ruFirst && settings.autoSpeak) speak(c);
 
     const now = new Date();
     const p = progress[c.id];
     const fsrsCard = p ? p.c : createEmptyCard(now);
     const preview = scheduler.repeat(fsrsCard, now);
     const labels = [[Rating.Again, 'Снова', 'g1'], [Rating.Hard, 'Трудно', 'g2'], [Rating.Good, 'Хорошо', 'g3'], [Rating.Easy, 'Легко', 'g4']];
-    const grades = h('div', { class: 'grades' }, labels.map(([r, name, cls]) =>
-      h('button', { class: cls, onclick: () => grade(item, preview[r].card, now) },
-        name, h('small', null, formatInterval(preview[r].card.due, now)))));
-    reveal.replaceWith(grades);
+    let graded = false;
+    const doGrade = (r) => { if (graded) return; graded = true; grade(item, preview[r].card, now); };
+    dock.replaceChildren(h('div', { class: 'grades' }, labels.map(([r, name, cls]) =>
+      h('button', { class: cls, onclick: () => doGrade(r) }, name, h('small', null, formatInterval(preview[r].card.due, now))))));
+    studyKeys = (e) => {
+      const n = { '1': Rating.Again, '2': Rating.Hard, '3': Rating.Good, '4': Rating.Easy, ' ': Rating.Good, 'Enter': Rating.Good }[e.key];
+      if (n) { e.preventDefault(); doGrade(n); }
+    };
   }
 
   function grade(item, newCard, now) {
@@ -296,48 +379,102 @@
   function finishStudy() {
     const done = session ? session.done : 0;
     session = null;
+    studyKeys = null;
     document.body.classList.remove('studying');
+    const st = streak();
+    const more = buildQueue(5);
     render(
-      h('h1', null, 'Готово 🎉'),
-      h('p', null, 'Ты прошёл ' + done + ' ' + plural(done, 'карточку', 'карточки', 'карточек') + '.'),
-      h('p', { class: 'muted' }, 'Серия: ' + streak() + ' ' + plural(streak(), 'день', 'дня', 'дней') + ' подряд.'),
-      h('button', { class: 'btn-main', onclick: () => setTab('home') }, 'На главную'));
+      h('div', { class: 'hero center' },
+        h('div', { style: 'font-size:48px' }, '🎉'),
+        h('div', { class: 'done' }, 'Готово!'),
+        h('div', { class: 'label' }, 'Ты прошёл ' + done + ' ' + plural(done, 'карточку', 'карточки', 'карточек') + '. Серия: ' + st + ' ' + plural(st, 'день', 'дня', 'дней') + ' подряд.')),
+      h('button', { class: 'btn-main', onclick: () => setTab('home') }, 'На главную'),
+      more.length ? h('p', { class: 'center' }, h('button', { class: 'btn-ghost', onclick: () => startStudy(5) }, 'Ещё 5 новых фраз')) : null);
   }
 
   // ---------- Колоды и просмотр ----------
   function viewDecks() {
+    const groups = [
+      ['Ситуации', allDecks().filter(d => d.source === 'starter')],
+      ['Частые фразы (Tatoeba)', allDecks().filter(d => d.source === 'tatoeba')],
+      ['Мои и загруженные', allDecks().filter(d => d.source === 'user' || d.source === 'import')]
+    ].filter(g => g[1].length);
+    const lists = h('div', null, groups.map(([title, decks]) => {
+      const allOn = decks.every(isEnabled);
+      return [h('div', { class: 'group-title' },
+        h('h2', null, title),
+        h('button', { class: 'btn-ghost', onclick: () => {
+          for (const d of decks) { if (allOn) settings.disabled[d.id] = true; else delete settings.disabled[d.id]; }
+          saveSettings(); viewDecks();
+        } }, allOn ? 'Выключить все' : 'Включить все')),
+      decks.map(d => deckRow(d))];
+    }));
+    const results = h('div');
+    let timer;
+    const q = h('input', { type: 'search', placeholder: 'Найти фразу', 'aria-label': 'Поиск по фразам', oninput: () => {
+      clearTimeout(timer); timer = setTimeout(() => showSearch(q.value, results, lists), 150);
+    } });
     render(
       h('h1', null, 'Колоды'),
       h('p', { class: 'muted' }, 'Нажми на колоду, чтобы посмотреть фразы. Переключатель включает её в тренировку.'),
-      allDecks().map(d => deckRow(d)),
-      h('h2', null, 'Загрузить колоду из файла'),
-      importBox());
+      h('div', { class: 'search' }, icon('search'), q),
+      results, lists,
+      h('details', { class: 'box' }, h('summary', null, 'Загрузить колоду из файла'), importBox()));
+  }
+
+  function showSearch(text, results, lists) {
+    const s = text.trim().toLowerCase();
+    if (s.length < 2) { results.replaceChildren(); lists.hidden = false; return; }
+    lists.hidden = true;
+    const found = [];
+    for (const d of allDecks()) for (const c of d.cards) {
+      if (c.en.toLowerCase().includes(s) || c.ru.toLowerCase().includes(s)) found.push({ c, d });
+      if (found.length >= 60) break;
+    }
+    results.replaceChildren(
+      h('p', { class: 'muted small' }, found.length ? 'Найдено: ' + found.length + (found.length >= 60 ? ' и больше' : '') : 'Ничего не нашёл'),
+      found.length ? h('div', { class: 'box' }, found.map(({ c, d }) => phraseItem(c, d))) : null);
+  }
+
+  function phraseItem(c, d) {
+    const p = progress[c.id];
+    return h('div', { class: 'item' },
+      h('div', { class: 't' },
+        h('div', { class: 'en' }, c.en),
+        h('div', null, c.ru),
+        c.note ? h('div', { class: 'note' }, c.note) : null,
+        d ? h('div', { class: 'muted small' }, deckEmoji(d) + ' ' + d.name) : null,
+        p ? h('div', { class: 'mark' }, 'в работе · следующее повторение через ' + formatInterval(p.c.due, new Date())) : null,
+        c.src ? h('div', { class: 'muted small' }, c.src) : null),
+      speakBtn(c, true));
   }
 
   function viewDeck(d) {
-    const list = h('div', { class: 'box' }, d.cards.map(c =>
-      h('div', { class: 'item' },
-        h('div', { class: 't' },
-          h('div', { class: 'en' }, c.en),
-          h('div', null, c.ru),
-          c.note ? h('div', { class: 'note' }, c.note) : null,
-          c.src ? h('div', { class: 'muted small' }, c.src) : null),
-        speakBtn(c.en))));
+    const c = deckCounts(d, new Date());
     const actions = [];
     if (d.source === 'user' || d.source === 'import') {
       actions.push(h('button', { onclick: () => {
         if (!confirm('Удалить колоду «' + d.name + '»? Прогресс по её карточкам тоже удалится.')) return;
-        for (const c of d.cards) delete progress[c.id];
+        for (const x of d.cards) delete progress[x.id];
         userDecks = userDecks.filter(x => x.id !== d.id);
         saveUserDecks(); saveProgress(); setTab('decks'); toast('Колода удалена');
       } }, 'Удалить колоду'));
     }
+    const sw = h('input', { type: 'checkbox', checked: isEnabled(d), onchange: (e) => {
+      if (e.target.checked) delete settings.disabled[d.id]; else settings.disabled[d.id] = true; saveSettings();
+    } });
     render(
       h('button', { class: 'back', onclick: () => setTab(currentTab) }, '‹ Назад'),
-      h('h1', null, d.name),
+      h('h1', null, deckEmoji(d) + ' ' + d.name),
       d.desc ? h('p', { class: 'muted' }, d.desc) : null,
-      h('p', { class: 'muted small' }, d.cards.length + ' фраз'),
-      list, actions);
+      h('div', { class: 'box' },
+        h('div', { class: 'setrow' },
+          h('div', { class: 'info' }, h('div', { class: 'name' }, 'Учить эту колоду'),
+            h('div', { class: 'meta' }, c.total + ' ' + plural(c.total, 'фраза', 'фразы', 'фраз') + ' · выучено ' + c.learned)),
+          h('label', { class: 'switch' }, sw, h('span'))),
+        h('p'), bar(c.learned, c.total)),
+      h('div', { class: 'box' }, d.cards.map(x => phraseItem(x))),
+      actions);
   }
 
   // ---------- Добавить свою фразу ----------
@@ -355,7 +492,7 @@
       h('h1', null, 'Своя фраза'),
       h('p', { class: 'muted' }, 'Услышал фразу в видео или разговоре — добавь её сюда. Она попадёт в колоду «Мои фразы».'),
       h('label', null, 'По-английски'), en,
-      h('div', { class: 'hint' }, h('button', { onclick: () => en.value.trim() && speak(en.value.trim()) }, '🔊 Послушать')),
+      h('div', { class: 'hint' }, h('button', { onclick: () => en.value.trim() && speak(en.value.trim()) }, icon('speak'), ' Послушать')),
       h('label', null, 'Перевод'), ru,
       h('label', null, 'Когда говорят'), note,
       h('p'),
@@ -429,6 +566,14 @@
   }
 
   // ---------- Настройки и резервная копия ----------
+  function setRow(title, meta, control) {
+    return h('div', { class: 'setrow' }, h('div', { class: 'info' }, h('div', { class: 'name' }, title), meta ? h('div', { class: 'meta' }, meta) : null), control);
+  }
+  function toggle(checked, onchange) {
+    return h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked, onchange: (e) => onchange(e.target.checked) }), h('span'));
+  }
+  function sampleCard() { const d = starterDecks[0]; return d && d.cards[0] ? d.cards[0] : { en: 'Hi! How are you doing today?' }; }
+
   function viewSettings() {
     loadVoices();
     const newSel = h('select', { onchange: (e) => { settings.newPerDay = +e.target.value; saveSettings(); toast('Сохранено'); } },
@@ -440,35 +585,47 @@
     const rate = h('input', { type: 'range', min: 0.5, max: 1.2, step: 0.05, value: settings.rate,
       oninput: (e) => { settings.rate = +e.target.value; rateLabel.textContent = settings.rate.toFixed(2); },
       onchange: () => saveSettings() });
+    const best = voices[0];
     const voiceSel = h('select', { onchange: (e) => { settings.voiceURI = e.target.value; saveSettings(); speak('Hi! How are you doing today?'); } },
-      h('option', { value: '' }, 'Автоматически'),
-      voices.map(v => h('option', { value: v.voiceURI, selected: settings.voiceURI === v.voiceURI }, v.name + ' (' + v.lang + ')')));
-    const auto = h('input', { type: 'checkbox', checked: settings.autoSpeak, onchange: (e) => { settings.autoSpeak = e.target.checked; saveSettings(); } });
+      h('option', { value: '' }, 'Автоматически' + (best ? ': ' + voiceLabel(best) : '')),
+      voices.map(v => h('option', { value: v.voiceURI, selected: settings.voiceURI === v.voiceURI }, voiceLabel(v))));
     const restoreFile = h('input', { type: 'file', accept: '.json,application/json' });
 
     render(
       h('h1', null, 'Настройки'),
-      h('label', null, 'Новых фраз в день'), newSel,
-      h('label', null, 'Как тренироваться'), dirSel,
-      h('label', null, 'Скорость речи: ', rateLabel), rate,
-      h('label', null, 'Голос'), voiceSel,
-      h('div', { class: 'deck' }, h('div', { class: 'info' }, h('div', { class: 'name' }, 'Озвучивать ответ сам'),
-        h('div', { class: 'meta' }, 'Телефон читает фразу, когда открываешь ответ')), h('label', { class: 'switch' }, auto, h('span'))),
-      h('div', { class: 'hint' }, h('button', { onclick: () => speak('Hi! How are you doing today?') }, '🔊 Проверить голос')),
+
+      h('h2', null, 'Тренировка'),
+      h('div', { class: 'box' },
+        h('label', { style: 'margin-top:0' }, 'Новых фраз в день'), newSel,
+        h('label', null, 'Как тренироваться'), dirSel),
+
+      h('h2', null, 'Голос'),
+      h('div', { class: 'box' },
+        setRow('Нейросетевой голос', 'Фразы из колод записаны заранее живым голосом. Свои фразы читает голос телефона.',
+          toggle(settings.neural !== false, (v) => { settings.neural = v; saveSettings(); speak(sampleCard()); })),
+        h('div', { class: 'sep', style: 'margin:14px 0' }),
+        setRow('Озвучивать ответ сам', 'Фраза звучит, когда открываешь ответ',
+          toggle(settings.autoSpeak, (v) => { settings.autoSpeak = v; saveSettings(); })),
+        h('label', null, 'Скорость речи: ', rateLabel), rate,
+        h('label', null, 'Голос телефона (для своих фраз)'), voiceSel,
+        h('p'),
+        h('button', { class: 'btn-main', onclick: () => speak(sampleCard()) }, icon('speak'), ' Проверить голос'),
+        h('div', { class: 'tip' }, 'Голос телефона можно сделать лучше: Настройки iPhone → Универсальный доступ → Устный контент → Голоса → Английский. Скачай Ava, Zoe или Evan с пометкой «улучшенное качество», потом закрой и снова открой приложение. Если голос не появился в списке, Safari его не видит, это ошибка iOS.')),
 
       h('h2', null, 'Резервная копия'),
-      h('p', { class: 'muted small' }, 'Прогресс хранится только на этом устройстве. Раз в неделю сохраняй копию в «Файлы» или iCloud Drive, чтобы ничего не потерять.'),
-      h('button', { class: 'btn-main', onclick: exportBackup }, 'Сохранить копию'),
-      h('label', null, 'Восстановить из копии'), restoreFile,
-      h('p'),
-      h('button', { onclick: async () => {
-        const f = restoreFile.files && restoreFile.files[0];
-        if (!f) { toast('Выбери файл копии'); return; }
-        try { importBackup(JSON.parse(await f.text())); } catch (e) { toast('Это не похоже на файл копии'); }
-      } }, 'Восстановить'),
+      h('div', { class: 'box' },
+        h('p', { class: 'muted small', style: 'margin-top:0' }, 'Прогресс хранится только на этом устройстве. Раз в неделю сохраняй копию в «Файлы» или iCloud Drive, чтобы ничего не потерять.'),
+        h('button', { class: 'btn-main', onclick: exportBackup }, 'Сохранить копию'),
+        h('label', null, 'Восстановить из копии'), restoreFile,
+        h('p'),
+        h('button', { onclick: async () => {
+          const f = restoreFile.files && restoreFile.files[0];
+          if (!f) { toast('Выбери файл копии'); return; }
+          try { importBackup(JSON.parse(await f.text())); } catch (e) { toast('Это не похоже на файл копии'); }
+        } }, 'Восстановить')),
 
       h('h2', null, 'О приложении'),
-      h('p', { class: 'muted small' }, 'Стартовые колоды написаны для этого приложения. Алгоритм повторений: ts-fsrs (лицензия MIT). Озвучка: встроенный голос телефона. Фразы из базы Tatoeba (tatoeba.org) и сборника manythings.org/anki распространяются по лицензии CC BY.'),
+      h('p', { class: 'muted small' }, 'Колоды по ситуациям написаны для этого приложения. Алгоритм повторений: ts-fsrs (лицензия MIT). Нейросетевой голос: Kokoro-82M (лицензия Apache 2.0). Фразы из базы Tatoeba (tatoeba.org) и сборника manythings.org/anki распространяются по лицензии CC BY 2.0 FR.'),
       h('p', { class: 'muted small' }, 'Версия ' + APP_VERSION));
   }
 
@@ -520,14 +677,13 @@
       if (tp.secondary_bg_color) root.setProperty('--card', tp.bg_color);
       if (tp.text_color) root.setProperty('--text', tp.text_color);
       if (tp.hint_color) root.setProperty('--muted', tp.hint_color);
-      if (tp.button_color) root.setProperty('--accent', tp.button_color);
-      if (tp.button_text_color) root.setProperty('--accent-text', tp.button_text_color);
+      // салатовый акцент оставляем свой, чтобы приложение выглядело одинаково
     };
     document.head.append(s);
   }
 
   // ---------- Запуск ----------
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.1.0';
   async function boot() {
     setupTelegram();
     for (const file of ['data/starter.json', 'data/tatoeba.json']) {

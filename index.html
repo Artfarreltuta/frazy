@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Фразы</title>
   <meta name="description" content="Карточки с английскими фразами по ситуациям, с озвучкой и интервальными повторениями.">
-  <meta name="theme-color" content="#1f3b73">
+  <meta name="theme-color" content="#f3f5ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d0f0a" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Фразы">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
@@ -18,10 +19,10 @@
 <body>
   <main id="app" aria-live="polite"></main>
   <nav id="tabs" class="tabs">
-    <button data-tab="home" class="tab active"><span class="ti">⌂</span><span>Главная</span></button>
-    <button data-tab="decks" class="tab"><span class="ti">▤</span><span>Колоды</span></button>
-    <button data-tab="add" class="tab"><span class="ti">＋</span><span>Добавить</span></button>
-    <button data-tab="settings" class="tab"><span class="ti">⚙</span><span>Настройки</span></button>
+    <button data-tab="home" class="tab active"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></span><span>Главная</span></button>
+    <button data-tab="decks" class="tab"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="13" rx="2.5"/><path d="M7 4h11.5A2.5 2.5 0 0 1 21 6.5V17"/></svg></span><span>Колоды</span></button>
+    <button data-tab="add" class="tab"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span><span>Добавить</span></button>
+    <button data-tab="settings" class="tab"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span>Настройки</span></button>
   </nav>
   <script src="js/fsrs.umd.js"></script>
   <script src="js/app.js"></script>
