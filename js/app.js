@@ -114,6 +114,18 @@
   // ---------- Колоды ----------
   function allDecks() { return starterDecks.concat(userDecks); }
   function isEnabled(deck) { return !settings.disabled[deck.id]; }
+  // 1.7: главная кнопка ведёт по уровням (от выбранного и выше), темы (колоды по ситуациям) тренируются отдельно.
+  function levelDecks() { return starterDecks.filter(d => d.level).sort((a, b) => a.level - b.level); }
+  function themeDecks() { return starterDecks.filter(d => d.source === 'starter'); }
+  function isOwnDeck(d) { return d.source === 'user' || d.source === 'import'; }
+  function startLevel() { return ({ a0: 1, a1: 1, a2: 2, b1: 3, b2: 4, c1: 5, c2: 6 })[settings.level] || 1; }
+  function curLevel() {
+    const start = startLevel();
+    for (const d of levelDecks()) if (d.level >= start && d.cards.some(c => !progress[c.id])) return d;
+    return null;
+  }
+  // что входит в главную тренировку: все уровни (новые только с выбранного и выше) и свои включённые колоды
+  function inMainPath(d) { return d.level ? true : isOwnDeck(d) ? isEnabled(d) : false; }
   function deckCounts(deck, now) {
     let due = 0, fresh = 0, learned = 0;
     for (const c of deck.cards) {
@@ -198,25 +210,27 @@
   }
 
   // ---------- Очередь повторений ----------
-  function buildQueue(extraNew) {
+  function buildQueue(extraNew, only) {
     const now = new Date();
-    const due = [], fresh = [];
-    let newLeft = Math.max(0, settings.newPerDay - todayStats().n) + (extraNew || 0);
-    for (const d of allDecks()) {
-      const on = isEnabled(d);
-      // в выключенной колоде уровня начатые фразы продолжают повторяться, новые не берём
-      if (!on && !d.level) continue;
+    const due = []; let freshTotal = 0;
+    let newLeft = (only ? 10 : Math.max(0, settings.newPerDay - todayStats().n)) + (extraNew || 0);
+    const decks = only ? [only] : allDecks().filter(inMainPath).sort((a, b) => (a.level || 99) - (b.level || 99));
+    const start = startLevel();
+    const levelStream = [], lists = [];
+    for (const d of decks) {
+      const fr = [];
       for (const c of d.cards) {
         const p = progress[c.id];
         if (p) { if (new Date(p.c.due) <= now) due.push({ card: c, deck: d, due: new Date(p.c.due) }); }
-        else if (on) fresh.push({ card: c, deck: d, isNew: true });
+        else if (only || !d.level || d.level >= start) fr.push({ card: c, deck: d, isNew: true });
       }
+      freshTotal += fr.length;
+      // уровни идут подряд: пока не начаты все фразы уровня, следующий не трогаем
+      if (d.level && !only) levelStream.push(...fr); else if (fr.length) lists.push(fr);
     }
+    if (levelStream.length) lists.unshift(levelStream);
     due.sort((a, b) => a.due - b.due);
-    // новые фразы берём по очереди из разных колод, чтобы не было 15 фраз про такси подряд
-    const byDeck = new Map();
-    for (const f of fresh) { if (!byDeck.has(f.deck.id)) byDeck.set(f.deck.id, []); byDeck.get(f.deck.id).push(f); }
-    const lists = [...byDeck.values()]; const picked = [];
+    const picked = [];
     while (newLeft > 0 && lists.some(l => l.length)) {
       for (const l of lists) { if (newLeft > 0 && l.length) { picked.push(l.shift()); newLeft--; } }
     }
@@ -226,7 +240,7 @@
       for (let k = 0; k < 3 && i < due.length; k++) queue.push(due[i++]);
       if (j < picked.length) queue.push(picked[j++]);
     }
-    queue.freshLeft = fresh.length - picked.length;
+    queue.freshLeft = freshTotal - picked.length;
     return queue;
   }
 
@@ -251,21 +265,31 @@
     const s = todayStats();
     const st = streak();
     let learned = 0; for (const id in progress) learned++;
-    const decks = allDecks(); const on = decks.filter(isEnabled).length;
+    const cur = curLevel();
+    if (cur && settings.curLv && cur.level > settings.curLv) toast('Уровень ' + settings.curLv + ' пройден! Дальше: ' + cur.name);
+    if (cur && settings.curLv !== cur.level) { settings.curLv = cur.level; saveSettings(); }
+    const curStarted = cur ? cur.cards.filter(c => progress[c.id]).length : 0;
+    const lvLine = cur
+      ? [h('div', { class: 'label' }, cur.name), bar(curStarted, cur.cards.length), h('div', { class: 'label small' }, 'Начато ' + curStarted + ' из ' + cur.cards.length)]
+      : h('div', { class: 'label' }, 'Все уровни пройдены 🏆');
+    const now = new Date(); let themeDue = 0;
+    for (const d of themeDecks()) themeDue += deckCounts(d, now).due;
 
     const hero = queue.length
       ? h('div', { class: 'hero' },
-          h('div', { class: 'label' }, 'На сегодня'),
+          lvLine,
           h('div', { class: 'nums' },
             h('div', null, h('b', null, dueCount), h('span', null, 'повторить')),
             h('div', null, h('b', null, newCount), h('span', null, plural(newCount, 'новая', 'новые', 'новых')))),
           h('button', { class: 'btn-main', onclick: () => startStudy() }, s.r ? 'Продолжить' : 'Начать'),
+          !newCount && queue.freshLeft > 0 ? h('p', { class: 'center' }, h('button', { class: 'btn-ghost', onclick: () => startStudy(5) }, 'Добавить 5 новых фраз')) : null,
           s.r ? [bar(s.r, s.r + queue.length), h('div', { class: 'label' }, 'Сделано сегодня: ' + s.r)] : null)
       : h('div', { class: 'hero' },
+          lvLine,
           h('div', { class: 'done' }, s.r ? 'На сегодня всё 🎉' : 'Нечего повторять'),
           h('div', { class: 'label' }, s.r
             ? 'Ты повторил ' + s.r + ' ' + plural(s.r, 'карточку', 'карточки', 'карточек') + '. Новые повторения появятся завтра.'
-            : 'Включи колоды во вкладке «Колоды».'),
+            : 'Все фразы уровней уже в работе.'),
           queue.freshLeft > 0 ? h('p', null, h('button', { class: 'btn-main', onclick: () => startStudy(5) }, 'Ещё 5 новых фраз')) : null);
 
     render(
@@ -274,14 +298,48 @@
         h('span', { class: 'streak', title: 'Дней подряд' }, '🔥 ' + st + ' ' + plural(st, 'день', 'дня', 'дней'))),
       h('p', { class: 'muted' }, 'Скажи фразу вслух, потом проверь себя.'),
       hero,
-      h('button', { class: 'wide-btn', onclick: startDictation }, h('span', { class: 'wb-ico' }, '✍️'),
+      h('button', { class: 'wide-btn', onclick: viewThemes }, h('span', { class: 'wb-ico' }, '🗂️'),
+        h('span', null, h('b', null, 'Темы'), h('small', null, 'Кафе, такси, работа и другие ситуации' + (themeDue ? ' · повторить ' + themeDue : ''))), h('span', { class: 'wb-go' }, '›')),
+      h('button', { class: 'wide-btn', onclick: () => startDictation() }, h('span', { class: 'wb-ico' }, '✍️'),
         h('span', null, h('b', null, 'Диктант'), h('small', null, 'Слушаешь фразу и пишешь её')), h('span', { class: 'wb-go' }, '›')),
       scenes.length ? h('button', { class: 'wide-btn', onclick: viewScenes }, h('span', { class: 'wb-ico' }, '🎭'),
         h('span', null, h('b', null, 'Сценки'), h('small', null, 'Диалоги: отвечаешь вслух за себя')), h('span', { class: 'wb-go' }, '›')) : null,
       h('div', { class: 'tiles' },
         h('button', { class: 'tile', onclick: () => setTab('decks') }, h('b', null, learned), h('span', null, 'фраз в работе')),
-        h('button', { class: 'tile', onclick: () => setTab('decks') }, h('b', null, on + ' из ' + decks.length), h('span', null, 'колод включено ›'))),
+        h('button', { class: 'tile', onclick: () => showLevel(() => setTab('home'), { cancel: true }) },
+          h('b', null, (LEVELS.find(x => x.k === settings.level) || { t: 'Уровень ' + (cur ? cur.level : 6) }).t.split(' · ')[0]), h('span', null, 'мой уровень ›'))),
       h('p', { class: 'muted small center' }, 'Новых фраз в день: ' + settings.newPerDay + '. Меняется в настройках.'));
+  }
+
+  // ---------- Темы ----------
+  function viewThemes() {
+    const now = new Date();
+    render(
+      h('button', { class: 'back', onclick: () => setTab('home') }, '‹ Назад'),
+      h('h1', null, 'Темы'),
+      h('p', { class: 'muted' }, 'Фразы по ситуациям. Выбери тему: в тренировке будут её новые фразы и повторения.'),
+      themeDecks().map(d => {
+        const c = deckCounts(d, now);
+        return h('button', { class: 'wide-btn', onclick: () => viewTheme(d) }, h('span', { class: 'wb-ico' }, deckEmoji(d)),
+          h('span', null, h('b', null, d.name), h('small', null, c.learned + ' из ' + c.total + ' в работе' + (c.due ? ' · повторить ' + c.due : ''))),
+          h('span', { class: 'wb-go' }, '›'));
+      }));
+  }
+  function viewTheme(d) {
+    const c = deckCounts(d, new Date());
+    const can = c.due || c.fresh;
+    render(
+      h('button', { class: 'back', onclick: viewThemes }, '‹ Темы'),
+      h('h1', null, deckEmoji(d) + ' ' + d.name),
+      d.desc ? h('p', { class: 'muted' }, d.desc) : null,
+      h('div', { class: 'box' },
+        h('div', { class: 'meta' }, c.total + ' ' + plural(c.total, 'фраза', 'фразы', 'фраз') + ' · в работе ' + c.learned + (c.due ? ' · повторить ' + c.due : '')),
+        h('p'), bar(c.learned, c.total)),
+      h('button', { class: 'btn-main', onclick: () => { if (can) startStudy(0, d); } }, can ? 'Тренировать тему' : 'На сегодня всё повторено'),
+      h('p'),
+      h('button', { onclick: () => startDictation(d) }, '✍️ Диктант по теме'),
+      h('h2', null, 'Фразы темы'),
+      h('div', { class: 'box' }, d.cards.map(x => phraseItem(x))));
   }
 
   function deckRow(d) {
@@ -292,13 +350,14 @@
       row.classList.toggle('off', !e.target.checked);
       saveSettings();
     } });
+    if (!isOwnDeck(d)) row.className = 'deck';
     row.append(
       h('div', { class: 'ico', onclick: () => viewDeck(d) }, deckEmoji(d)),
       h('div', { class: 'info', onclick: () => viewDeck(d) },
         h('div', { class: 'name' }, d.name),
         h('div', { class: 'meta' }, c.total + ' ' + plural(c.total, 'фраза', 'фразы', 'фраз') + ' · выучено ' + c.learned + (c.due ? ' · повторить ' + c.due : '')),
         bar(c.learned, c.total)),
-      h('label', { class: 'switch', 'aria-label': 'Учить эту колоду' }, sw, h('span')));
+      isOwnDeck(d) ? h('label', { class: 'switch', 'aria-label': 'Учить эту колоду' }, sw, h('span')) : null);
     return row;
   }
 
@@ -307,10 +366,10 @@
   let studyKeys = null;
   document.addEventListener('keydown', (e) => { if (studyKeys && !e.metaKey && !e.ctrlKey) studyKeys(e); });
 
-  function startStudy(extraNew) {
-    const queue = buildQueue(extraNew);
-    if (!queue.length) return;
-    session = { queue, done: 0, total: queue.length };
+  function startStudy(extraNew, only) {
+    const queue = buildQueue(extraNew, only);
+    if (!queue.length) { toast('Сейчас нечего тренировать'); return; }
+    session = { queue, done: 0, total: queue.length, only: only || null };
     document.body.classList.add('studying');
     showCard();
   }
@@ -386,33 +445,35 @@
 
   function finishStudy() {
     const done = session ? session.done : 0;
+    const only = session ? session.only : null;
     session = null;
     cloud.flush();
     studyKeys = null;
     document.body.classList.remove('studying');
     const st = streak();
-    const more = buildQueue(5);
+    const more = buildQueue(5, only);
     render(
       h('div', { class: 'hero center' },
         h('div', { style: 'font-size:48px' }, '🎉'),
         h('div', { class: 'done' }, 'Готово!'),
         h('div', { class: 'label' }, 'Ты прошёл ' + done + ' ' + plural(done, 'карточку', 'карточки', 'карточек') + '. Серия: ' + st + ' ' + plural(st, 'день', 'дня', 'дней') + ' подряд.')),
-      h('button', { class: 'btn-main', onclick: () => setTab('home') }, 'На главную'),
-      more.length ? h('p', { class: 'center' }, h('button', { class: 'btn-ghost', onclick: () => startStudy(5) }, 'Ещё 5 новых фраз')) : null);
+      only ? h('button', { class: 'btn-main', onclick: () => viewTheme(only) }, 'К теме') : h('button', { class: 'btn-main', onclick: () => setTab('home') }, 'На главную'),
+      more.length ? h('p', { class: 'center' }, h('button', { class: 'btn-ghost', onclick: () => startStudy(5, only) }, 'Ещё 5 новых фраз')) : null);
   }
 
   // ---------- Колоды и просмотр ----------
   function viewDecks() {
     const groups = [
-      ['Ситуации', allDecks().filter(d => d.source === 'starter')],
-      ['Фразы по уровням (примерно)', allDecks().filter(d => d.source === 'tatoeba')],
+      ['Уровни (примерно)', levelDecks()],
+      ['Темы', themeDecks()],
       ['Мои и загруженные', allDecks().filter(d => d.source === 'user' || d.source === 'import')]
     ].filter(g => g[1].length);
     const lists = h('div', null, groups.map(([title, decks]) => {
       const allOn = decks.every(isEnabled);
+      const own = decks.every(isOwnDeck);
       return [h('div', { class: 'group-title' },
         h('h2', null, title),
-        h('button', { class: 'btn-ghost', onclick: () => {
+        !own ? null : h('button', { class: 'btn-ghost', onclick: () => {
           for (const d of decks) { if (allOn) settings.disabled[d.id] = true; else delete settings.disabled[d.id]; }
           saveSettings(); viewDecks();
         } }, allOn ? 'Выключить все' : 'Включить все')),
@@ -425,7 +486,7 @@
     } });
     render(
       h('h1', null, 'Колоды'),
-      h('p', { class: 'muted' }, 'Нажми на колоду, чтобы посмотреть фразы. Переключатель включает её в тренировку.'),
+      h('p', { class: 'muted' }, 'Нажми на колоду, чтобы посмотреть фразы. Уровни проходятся по порядку с главной кнопки, темы тренируются в разделе «Темы» на главной.'),
       h('div', { class: 'search' }, icon('search'), q),
       results, lists,
       h('details', { class: 'box' }, h('summary', null, 'Загрузить колоду из файла'), importBox()));
@@ -477,11 +538,13 @@
       h('h1', null, deckEmoji(d) + ' ' + d.name),
       d.desc ? h('p', { class: 'muted' }, d.desc) : null,
       h('div', { class: 'box' },
-        h('div', { class: 'setrow' },
+        isOwnDeck(d) ? h('div', { class: 'setrow' },
           h('div', { class: 'info' }, h('div', { class: 'name' }, 'Учить эту колоду'),
             h('div', { class: 'meta' }, c.total + ' ' + plural(c.total, 'фраза', 'фразы', 'фраз') + ' · выучено ' + c.learned)),
-          h('label', { class: 'switch' }, sw, h('span'))),
+          h('label', { class: 'switch' }, sw, h('span')))
+          : h('div', { class: 'meta' }, c.total + ' ' + plural(c.total, 'фраза', 'фразы', 'фраз') + ' · в работе ' + c.learned),
         h('p'), bar(c.learned, c.total)),
+      d.source === 'starter' ? h('button', { class: 'btn-main', onclick: () => startStudy(0, d) }, 'Тренировать тему') : null,
       h('div', { class: 'box' }, d.cards.map(x => phraseItem(x))),
       actions);
   }
@@ -806,7 +869,7 @@
   }
 
   // ---------- Запуск ----------
-  const APP_VERSION = '1.6.0';
+  const APP_VERSION = '1.7.0';
   // ---------- Сценки-диалоги ----------
   let scenes = [];
   let sceneRun = 0; // номер текущего проигрывания: старые колбэки по нему понимают, что их отменили
@@ -996,19 +1059,23 @@
     const result = words.every(x => x.s === 'ok') && !extra.length ? 'ok' : words.every(x => x.s !== 'miss') && !extra.length ? 'typo' : 'bad';
     return { words, extra, result };
   }
-  function dictPick(n) {
+  function dictPick(n, only) {
     const started = [], fresh = [];
-    for (const d of allDecks()) {
-      if (!isEnabled(d)) continue;
-      for (const c of d.cards) if (c.a) (progress[c.id] ? started : fresh).push(c);
+    const cur = curLevel();
+    for (const d of only ? [only] : allDecks().filter(inMainPath)) {
+      for (const c of d.cards) {
+        if (!c.a) continue;
+        if (progress[c.id]) started.push(c); else if (only || !d.level || d === cur) fresh.push(c);
+      }
     }
     for (let k = started.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [started[k], started[r]] = [started[r], started[k]]; }
     return started.slice(0, n).concat(fresh.slice(0, Math.max(0, n - started.length)));
   }
-  function startDictation() {
-    const cards = dictPick(10);
-    if (!cards.length) { toast('Включи хотя бы одну колоду во вкладке «Колоды»'); return; }
-    dict = { cards, i: 0, ok: 0 };
+  function startDictation(only) {
+    only = only && only.cards ? only : null;
+    const cards = dictPick(10, only);
+    if (!cards.length) { toast('Пока нет фраз для диктанта'); return; }
+    dict = { cards, i: 0, ok: 0, only };
     document.body.classList.add('studying');
     studyKeys = null;
     showDict(true);
@@ -1058,13 +1125,19 @@
         h('div', { style: 'font-size:48px' }, '✍️'),
         h('div', { class: 'done' }, 'Диктант готов'),
         h('div', { class: 'label' }, 'Без ошибок: ' + d.ok + ' из ' + d.cards.length + '.')),
-      h('button', { class: 'btn-main', onclick: startDictation }, 'Ещё 10 фраз'),
+      h('button', { class: 'btn-main', onclick: () => startDictation(dict && dict.only) }, 'Ещё 10 фраз'),
       h('p', null, h('button', { class: 'btn-ghost', onclick: () => setTab('home') }, 'На главную')));
   }
 
   // ---------- Инструкция и «Что нового» ----------
   // При каждой новой функции добавляй запись в начало WHATS_NEW и поднимай APP_VERSION (см. CLAUDE.md).
   const WHATS_NEW = [
+    { v: '1.7.0', items: [
+      'Главная кнопка теперь ведёт по уровням: с выбранного и выше. Когда начаты все фразы уровня, сам открывается следующий.',
+      'Фразы по ситуациям переехали в раздел «Темы» на главной: выбираешь тему и тренируешь её, есть и диктант по теме.',
+      'Свой уровень можно поменять в любой момент: плитка «мой уровень» на главной или «Настройки».',
+      'Если новые фразы на сегодня закончились, под главной кнопкой есть «Добавить 5 новых фраз».'
+    ] },
     { v: '1.6.0', items: [
       'Три новых уровня во вкладке «Колоды»: 4 (примерно B2), 5 (примерно C1) и 6 (примерно C1–C2). В каждом 1000 фраз с тем же голосом.',
       'Новые уровни сначала выключены. Включай их по одному, когда текущий станет лёгким.',
@@ -1092,7 +1165,7 @@
     { e: '👋', t: 'Привет! Это «Фразы»', p: ['Здесь учат английский целыми фразами, которые нужны в жизни: в кафе, в такси, у врача, в разговоре с клиентом.', 'Каждый день: немного новых фраз и повторение старых. Хватает 10–15 минут.'] },
     { e: '🗣️', t: 'Как заниматься', p: ['Видишь фразу по-русски. Скажи её вслух по-английски, даже если не уверен.', 'Нажми на карточку, сравни с ответом и послушай голос. Повтори фразу вслух вслед за ним.'] },
     { e: '✅', t: 'Честно оцени себя', p: ['«Снова»: не вспомнил. «Трудно»: вспомнил с трудом. «Хорошо»: вспомнил. «Легко»: сразу.', 'По оценке приложение само решает, когда показать фразу снова: трудные чаще, лёгкие реже.'] },
-    { e: '🗂️', t: 'Колоды и уровни', p: ['Во вкладке «Колоды» включай нужные ситуации и уровни сложности. Там же поиск по всем фразам.', 'На главной есть «Диктант» (слушаешь фразу и пишешь её) и «Сценки» (диалоги, где ты отвечаешь вслух). Во вкладке «Добавить» можно записать свои фразы.'] },
+    { e: '🗂️', t: 'Уровни и темы', p: ['Главная кнопка ведёт по уровням: с выбранного и выше, следующий открывается сам. В «Темы» тренируешь фразы для ситуаций: кафе, такси, работа.', 'Ещё на главной: «Диктант» (слушаешь фразу и пишешь её) и «Сценки» (диалоги, где ты отвечаешь вслух). Во вкладке «Добавить» можно записать свои фразы.'] },
     { e: '☁️', t: 'Прогресс сохраняется', p: ['В Телеграме прогресс хранится в твоём аккаунте: можно удалить чат с ботом, вернуться и продолжить.', 'В браузере прогресс живёт на этом устройстве. Резервную копию можно сохранить в «Настройках».'] }
   ];
   function verNum(v) { return String(v || '0').split('.').reduce((a, x) => a * 1000 + (+x || 0), 0); }
@@ -1141,13 +1214,7 @@
   ];
   function levelName(k) { const L = LEVELS.find(x => x.k === k); return L ? L.t : 'не выбран'; }
   function applyLevel(L) {
-    const dis = settings.disabled || {};
-    for (const d of starterDecks) {
-      const want = d.source === 'starter' ? L.on.includes('starter') : d.level ? L.on.includes(d.id) : null;
-      if (want === null) continue;
-      if (want) delete dis[d.id]; else dis[d.id] = true;
-    }
-    settings.disabled = dis; settings.level = L.k;
+    settings.level = L.k; settings.curLv = null;
     if (L.perDay) settings.newPerDay = L.perDay;
     saveSettings(); cloud.flush();
   }
@@ -1156,7 +1223,7 @@
     const done = () => { closeModal(); if (onDone) onDone(); };
     modal([
       h('div', { class: 'm-emoji' }, '🎯'), h('h2', null, 'Какой у тебя уровень английского?'),
-      h('p', { class: 'muted' }, 'С него и начнём. Фразы, которые ты уже учишь, никуда не денутся. Поменять уровень можно в «Настройках».'),
+      h('p', { class: 'muted' }, 'Главная кнопка поведёт по фразам с этого уровня и выше, следующий уровень откроется сам. Фразы, которые ты уже учишь, продолжат повторяться.'),
       LEVELS.map(L => h('button', { class: 'lvl-opt' + (settings.level === L.k ? ' on' : ''), onclick: () => {
         applyLevel(L); toast('Уровень: ' + L.t); done();
       } }, h('b', null, L.t), h('small', null, L.s))),
@@ -1170,7 +1237,7 @@
     const mark = () => { settings.intro = 1; settings.seenNews = latest; saveSettings(); };
     const refresh = () => setTab('home');
     if (!settings.intro) { showIntro(() => { mark(); showLevel(refresh); }); return; }
-    const askLevel = () => { if (!settings.level) showLevel(refresh, { keep: true }); };
+    const askLevel = () => { if (!settings.level) showLevel(refresh); };
     if (verNum(settings.seenNews) < verNum(latest)) showNews(settings.seenNews || '1.2.0', () => { mark(); askLevel(); });
     else askLevel();
   }
