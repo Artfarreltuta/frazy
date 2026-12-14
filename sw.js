@@ -1,5 +1,5 @@
 // Сохраняет файлы приложения на телефоне, чтобы оно открывалось без интернета.
-const CACHE = 'frazy-v1.3.1';
+const CACHE = 'frazy-v1.4.0';
 const FILES = [
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/fsrs.umd.js',
   'data/starter.json', 'data/tatoeba.json', 'manifest.webmanifest',

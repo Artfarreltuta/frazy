@@ -206,3 +206,24 @@ body.studying { padding-bottom: env(safe-area-inset-bottom); }
 .dots i.on { background: var(--accent); width: 22px; border-radius: 6px; }
 .news { margin: 0 0 14px; padding-left: 20px; line-height: 1.45; }
 .news li { margin-bottom: 8px; }
+
+/* Диктант */
+.wide-btn { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; margin-bottom: 12px; }
+.wide-btn .wb-ico { font-size: 28px; }
+.wide-btn b { display: block; font-size: 17px; }
+.wide-btn small { color: var(--muted); font-size: 14px; }
+.wide-btn > span:nth-child(2) { flex: 1; }
+.wide-btn .wb-go { color: var(--muted); font-size: 24px; }
+.dict { display: flex; flex-direction: column; gap: 12px; }
+.dict-play .btn-main { flex: 2; }
+.dict-input { font: inherit; font-size: 20px; width: 100%; box-sizing: border-box; padding: 14px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); color: var(--text); resize: none; }
+.dict-input:focus { outline: none; border-color: var(--accent-ink); }
+.dict-res { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.dict-verdict { font-weight: 700; }
+.dict-res.ok .dict-verdict { color: var(--accent-ink); }
+.dict-res.bad .dict-verdict { color: #e0503f; }
+.dict-ans { font-size: 20px; line-height: 1.6; }
+.dict-ans .w { border-radius: 6px; padding: 1px 3px; }
+.dict-ans .w.typo { background: #ffc53d; color: #131510; }
+.dict-ans .w.miss { background: #ff6b5a; color: #131510; }
+.dict-ru { color: var(--muted); }

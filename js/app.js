@@ -168,14 +168,14 @@
   function voiceLabel(v) { return v.name.replace(/\s*\((enhanced|premium|улучшенное качество|высокое качество)\)/i, '') + ' — ' + QUALITY_NAME[voiceQuality(v)] + ' (' + v.lang.replace('_', '-') + ')'; }
   // Нейросетевые записи: audio/<a>.mp3, где a хранится в карточке. Если записи нет — голос телефона.
   const player = typeof Audio !== 'undefined' ? new Audio() : null;
-  function speak(x) {
+  function speak(x, rate) {
     const text = typeof x === 'string' ? x : x.en;
     const a = typeof x === 'string' ? null : x.a;
     if (a && settings.neural !== false && player) {
       if ('speechSynthesis' in window) speechSynthesis.cancel();
       player.pause();
       player.src = 'audio/' + a + '.mp3';
-      player.playbackRate = settings.rate;
+      player.playbackRate = rate || settings.rate;
       player.preservesPitch = true;
       const p = player.play();
       if (p && p.catch) p.catch(() => speakTTS(text));
@@ -273,6 +273,8 @@
         h('span', { class: 'streak', title: 'Дней подряд' }, '🔥 ' + st + ' ' + plural(st, 'день', 'дня', 'дней'))),
       h('p', { class: 'muted' }, 'Скажи фразу вслух, потом проверь себя.'),
       hero,
+      h('button', { class: 'wide-btn', onclick: startDictation }, h('span', { class: 'wb-ico' }, '✍️'),
+        h('span', null, h('b', null, 'Диктант'), h('small', null, 'Слушаешь фразу и пишешь её')), h('span', { class: 'wb-go' }, '›')),
       h('div', { class: 'tiles' },
         h('button', { class: 'tile', onclick: () => setTab('decks') }, h('b', null, learned), h('span', null, 'фраз в работе')),
         h('button', { class: 'tile', onclick: () => setTab('decks') }, h('b', null, on + ' из ' + decks.length), h('span', null, 'колод включено ›'))),
@@ -799,10 +801,128 @@
   }
 
   // ---------- Запуск ----------
-  const APP_VERSION = '1.3.1';
+  const APP_VERSION = '1.4.0';
+  // ---------- Диктант: слышишь фразу и набираешь её ----------
+  let dict = null;
+  const CONTR = [[/\bcan't\b/g, 'can not'], [/\bcannot\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/\bshan't\b/g, 'shall not'],
+    [/n't\b/g, ' not'], [/'m\b/g, ' am'], [/'re\b/g, ' are'], [/'ll\b/g, ' will'], [/'ve\b/g, ' have']];
+  function dictNorm(s) {
+    s = String(s).toLowerCase().replace(/[‘’ʼ`´]/g, "'").replace(/[^a-z0-9' ]+/g, ' ');
+    for (const [re, to] of CONTR) s = s.replace(re, to);
+    return s.split(/\s+/).map(w => w.replace(/^'+|'+$/g, '')).filter(Boolean);
+  }
+  function lev(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
+  // Сравнение по словам: для каждого слова правильной фразы ok / typo / miss, плюс лишние слова пользователя
+  function dictCompare(answer, typed) {
+    const parts = answer.split(/\s+/).filter(Boolean).map(w => ({ w, n: dictNorm(w) }));
+    const A = []; parts.forEach((p, i) => p.n.forEach(t => A.push({ t, i })));
+    const B = dictNorm(typed);
+    const L = Array.from({ length: A.length + 1 }, () => new Array(B.length + 1).fill(0));
+    for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--)
+      L[i][j] = A[i].t === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const st = new Array(A.length).fill('miss'); const extra = [];
+    let i = 0, j = 0; const pendA = [], pendB = [];
+    const flush = () => {
+      while (pendA.length && pendB.length) {
+        const a = pendA.shift(), b = pendB.shift();
+        const lim = A[a].t.length >= 8 ? 2 : A[a].t.length >= 4 ? 1 : 0;
+        if (lim && lev(A[a].t, b) <= lim) st[a] = 'typo'; else { st[a] = 'miss'; extra.push(b); }
+      }
+      pendA.length = 0; extra.push(...pendB.splice(0));
+    };
+    while (i < A.length || j < B.length) {
+      if (i < A.length && j < B.length && A[i].t === B[j]) { flush(); st[i] = 'ok'; i++; j++; }
+      else if (j < B.length && (i >= A.length || L[i][j + 1] >= L[i + 1][j])) pendB.push(B[j++]);
+      else pendA.push(i++);
+    }
+    flush();
+    const words = parts.map((p, k) => {
+      const mine = A.map((x, n) => x.i === k ? st[n] : null).filter(Boolean);
+      return { w: p.w, s: !mine.length || mine.every(x => x === 'ok') ? 'ok' : mine.includes('miss') ? 'miss' : 'typo' };
+    });
+    const result = words.every(x => x.s === 'ok') && !extra.length ? 'ok' : words.every(x => x.s !== 'miss') && !extra.length ? 'typo' : 'bad';
+    return { words, extra, result };
+  }
+  function dictPick(n) {
+    const started = [], fresh = [];
+    for (const d of allDecks()) {
+      if (!isEnabled(d)) continue;
+      for (const c of d.cards) if (c.a) (progress[c.id] ? started : fresh).push(c);
+    }
+    for (let k = started.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [started[k], started[r]] = [started[r], started[k]]; }
+    return started.slice(0, n).concat(fresh.slice(0, Math.max(0, n - started.length)));
+  }
+  function startDictation() {
+    const cards = dictPick(10);
+    if (!cards.length) { toast('Включи хотя бы одну колоду во вкладке «Колоды»'); return; }
+    dict = { cards, i: 0, ok: 0 };
+    document.body.classList.add('studying');
+    studyKeys = null;
+    showDict(true);
+  }
+  function showDict(play) {
+    if (!dict) return;
+    if (dict.i >= dict.cards.length) return finishDict();
+    const c = dict.cards[dict.i];
+    const header = h('div', { class: 'study-top' },
+      h('button', { class: 'close', 'aria-label': 'Выйти', onclick: () => { dict = null; setTab('home'); } }, icon('close')),
+      bar(dict.i, dict.cards.length),
+      h('span', { class: 'count' }, (dict.i + 1) + '/' + dict.cards.length));
+    const input = h('textarea', { class: 'dict-input', rows: 2, placeholder: 'Напиши, что услышал', autocapitalize: 'off', autocomplete: 'off', spellcheck: false, 'aria-label': 'Что ты услышал' });
+    input.setAttribute('autocorrect', 'off');
+    const result = h('div');
+    let checked = false;
+    const next = () => { dict.i++; showDict(true); };
+    const check = () => {
+      if (checked) return next();
+      checked = true;
+      const r = dictCompare(c.en, input.value);
+      if (r.result === 'ok') dict.ok++;
+      input.readOnly = true;
+      result.append(h('div', { class: 'dict-res ' + r.result },
+        h('div', { class: 'dict-verdict' }, r.result === 'ok' ? 'Без ошибок ✅' : r.result === 'typo' ? 'Почти: проверь выделенные слова' : 'Есть ошибки'),
+        h('div', { class: 'row' }, h('div', { class: 'dict-ans', style: 'flex:1' }, r.words.map(x => [h('span', { class: 'w ' + x.s }, x.w), ' '])), speakBtn(c, true)),
+        r.extra.length ? h('div', { class: 'muted small' }, 'Лишнее: ' + r.extra.join(' ')) : null,
+        h('div', { class: 'dict-ru' }, c.ru)));
+      btn.textContent = dict.i + 1 < dict.cards.length ? 'Дальше' : 'Готово';
+    };
+    const btn = h('button', { class: 'btn-main', onclick: check }, 'Проверить');
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); check(); } });
+    render(header,
+      h('div', { class: 'dict' },
+        h('p', { class: 'muted' }, 'Послушай фразу и напиши её по-английски.'),
+        h('div', { class: 'row dict-play' },
+          h('button', { class: 'btn-main', onclick: () => speak(c) }, icon('speak'), ' Ещё раз'),
+          h('button', { onclick: () => speak(c, 0.7) }, '🐢 Медленно')),
+        input, btn, result));
+    if (play) speak(c);
+  }
+  function finishDict() {
+    const d = dict; dict = null;
+    document.body.classList.remove('studying');
+    render(
+      h('div', { class: 'hero center' },
+        h('div', { style: 'font-size:48px' }, '✍️'),
+        h('div', { class: 'done' }, 'Диктант готов'),
+        h('div', { class: 'label' }, 'Без ошибок: ' + d.ok + ' из ' + d.cards.length + '.')),
+      h('button', { class: 'btn-main', onclick: startDictation }, 'Ещё 10 фраз'),
+      h('p', null, h('button', { class: 'btn-ghost', onclick: () => setTab('home') }, 'На главную')));
+  }
+
   // ---------- Инструкция и «Что нового» ----------
   // При каждой новой функции добавляй запись в начало WHATS_NEW и поднимай APP_VERSION (см. CLAUDE.md).
   const WHATS_NEW = [
+    { v: '1.4.0', items: [
+      'Новый режим «Диктант» на главной: слушаешь фразу и набираешь её по-английски.',
+      'Можно послушать ещё раз или медленнее. После проверки видно, какие слова верные, где опечатка, а что пропущено.',
+      'Фразы для диктанта берутся из включённых колод, сначала те, что ты уже учишь. На повторения карточек диктант не влияет.'
+    ] },
     { v: '1.3.0', items: [
       'Фразы Tatoeba теперь в трёх колодах по уровням: примерно A1, A2 и A2–B1. Внутри колоды фразы идут от простых к сложным.',
       'Сразу включён только первый уровень. Следующие включай во вкладке «Колоды», когда станет легко.',
@@ -814,7 +934,7 @@
     { e: '👋', t: 'Привет! Это «Фразы»', p: ['Здесь учат английский целыми фразами, которые нужны в жизни: в кафе, в такси, у врача, в разговоре с клиентом.', 'Каждый день: немного новых фраз и повторение старых. Хватает 10–15 минут.'] },
     { e: '🗣️', t: 'Как заниматься', p: ['Видишь фразу по-русски. Скажи её вслух по-английски, даже если не уверен.', 'Нажми на карточку, сравни с ответом и послушай голос. Повтори фразу вслух вслед за ним.'] },
     { e: '✅', t: 'Честно оцени себя', p: ['«Снова»: не вспомнил. «Трудно»: вспомнил с трудом. «Хорошо»: вспомнил. «Легко»: сразу.', 'По оценке приложение само решает, когда показать фразу снова: трудные чаще, лёгкие реже.'] },
-    { e: '🗂️', t: 'Колоды и уровни', p: ['Во вкладке «Колоды» включай нужные ситуации и уровни сложности. Там же поиск по всем фразам.', 'Во вкладке «Добавить» можно записать свои фразы. Звук и скорость голоса меняются в «Настройках».'] },
+    { e: '🗂️', t: 'Колоды и уровни', p: ['Во вкладке «Колоды» включай нужные ситуации и уровни сложности. Там же поиск по всем фразам.', 'На главной есть «Диктант»: слушаешь фразу и пишешь её. Во вкладке «Добавить» можно записать свои фразы.'] },
     { e: '☁️', t: 'Прогресс сохраняется', p: ['В Телеграме прогресс хранится в твоём аккаунте: можно удалить чат с ботом, вернуться и продолжить.', 'В браузере прогресс живёт на этом устройстве. Резервную копию можно сохранить в «Настройках».'] }
   ];
   function verNum(v) { return String(v || '0').split('.').reduce((a, x) => a * 1000 + (+x || 0), 0); }
