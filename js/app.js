@@ -869,7 +869,7 @@
   }
 
   // ---------- Запуск ----------
-  const APP_VERSION = '1.7.0';
+  const APP_VERSION = '1.7.1';
   // ---------- Сценки-диалоги ----------
   let scenes = [];
   let sceneRun = 0; // номер текущего проигрывания: старые колбэки по нему понимают, что их отменили
@@ -912,7 +912,21 @@
         h('button', { class: 'speak sm', 'aria-label': 'Озвучить', onclick: (e) => { e.stopPropagation(); playLine(ln); } }, icon('speak'))),
       h('div', { class: 'ru' }, ln.ru));
   }
-  function scrollDown(el) { if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'end' }); }
+  // Прокрутка к новой реплике так, чтобы она целиком была видна над нижней панелью с кнопками
+  function scrollDown(el) {
+    if (!el || !el.getBoundingClientRect) return;
+    const dock = document.querySelector('.dock');
+    const dockH = dock ? dock.getBoundingClientRect().height : 0;
+    const chat = el.closest && el.closest('.chat');
+    if (chat) chat.style.paddingBottom = Math.round(dockH + 24) + 'px';
+    const r = el.getBoundingClientRect();
+    const visTop = 70, visBottom = window.innerHeight - dockH - 12;
+    let dy = 0;
+    if (r.bottom > visBottom) dy = r.bottom - visBottom;
+    if (r.top - dy < visTop) dy = r.top - visTop; // высокая реплика: показываем её начало
+    if (Math.abs(dy) > 2) window.scrollTo({ top: window.scrollY + dy, behavior: 'smooth' });
+  }
+  const SCROLL_PAUSE = 350; // озвучка начинается, когда реплика уже на экране
 
   function viewScenes() {
     stopSceneAudio();
@@ -959,7 +973,11 @@
       const next = () => {
         if (i >= sc.lines.length) { stopBtn.replaceWith(h('button', { onclick: () => viewScene(sc, 'listen') }, '↺ Ещё раз')); return; }
         const ln = sc.lines[i++]; const b = bubble(ln, sc); chat.append(b); scrollDown(b);
-        playLine(ln, () => setTimeout(() => { if (document.body.contains(chat)) next(); }, 450));
+        const run = sceneRun;
+        setTimeout(() => {
+          if (run !== sceneRun || !document.body.contains(chat)) return;
+          playLine(ln, () => setTimeout(() => { if (document.body.contains(chat)) next(); }, 450));
+        }, SCROLL_PAUSE);
       };
       next();
       return;
@@ -972,9 +990,13 @@
       const ln = sc.lines[i];
       if (ln.s === 'p') {
         i++;
-        const b = bubble(ln, sc); chat.append(b); scrollDown(b);
         dock.replaceChildren(h('div', { class: 'row' }, h('button', { onclick: () => playLine(ln, () => {}) }, '🔁 Повторить собеседника')));
-        playLine(ln, () => setTimeout(step, 400));
+        const b = bubble(ln, sc); chat.append(b); scrollDown(b);
+        const run = sceneRun;
+        setTimeout(() => {
+          if (run !== sceneRun || !document.body.contains(chat)) return;
+          playLine(ln, () => setTimeout(step, 400));
+        }, SCROLL_PAUSE);
         return;
       }
       // моя реплика
@@ -983,20 +1005,22 @@
       const turn = h('div', { class: 'bub me turn' },
         h('div', { class: 'who' }, 'Твоя очередь, скажи вслух:'),
         h('div', { class: 'q' }, ln.ru), hint);
-      chat.append(turn); scrollDown(turn);
+      chat.append(turn);
       let hints = 0;
       const reveal = () => {
         i++;
-        const b = bubble(ln, sc); turn.replaceWith(b); scrollDown(b);
         dock.replaceChildren(h('div', { class: 'row' },
           h('button', { onclick: () => playLine(ln, () => {}) }, '🔁 Ещё раз'),
           h('button', { class: 'btn-main', onclick: () => { stopSceneAudio(); step(); } }, i >= sc.lines.length ? 'Готово' : 'Дальше')));
+        const b = bubble(ln, sc); turn.replaceWith(b); scrollDown(b);
         // после своей реплики послушай, как она звучит, и повтори за диктором
-        playLine(ln, () => {});
+        const run = sceneRun;
+        setTimeout(() => { if (run === sceneRun && document.body.contains(chat)) playLine(ln, () => {}); }, SCROLL_PAUSE);
       };
       dock.replaceChildren(h('div', { class: 'row' },
         h('button', { onclick: () => { hints = Math.min(words.length, hints + 2); hint.textContent = words.slice(0, hints).join(' ') + (hints < words.length ? ' …' : ''); } }, '💡 Подсказка'),
         h('button', { class: 'btn-main', onclick: reveal }, 'Показать ответ')));
+      scrollDown(turn);
     };
     step();
   }
@@ -1132,6 +1156,9 @@
   // ---------- Инструкция и «Что нового» ----------
   // При каждой новой функции добавляй запись в начало WHATS_NEW и поднимай APP_VERSION (см. CLAUDE.md).
   const WHATS_NEW = [
+    { v: '1.7.1', items: [
+      'Сценки: новая реплика теперь сразу появляется на экране над кнопками, а озвучка начинается, когда её уже видно.'
+    ] },
     { v: '1.7.0', items: [
       'Главная кнопка теперь ведёт по уровням: с выбранного и выше. Когда начаты все фразы уровня, сам открывается следующий.',
       'Фразы по ситуациям переехали в раздел «Темы» на главной: выбираешь тему и тренируешь её, есть и диктант по теме.',
