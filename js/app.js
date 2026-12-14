@@ -801,7 +801,7 @@
   }
 
   // ---------- Запуск ----------
-  const APP_VERSION = '1.4.0';
+  const APP_VERSION = '1.4.1';
   // ---------- Диктант: слышишь фразу и набираешь её ----------
   let dict = null;
   const CONTR = [[/\bcan't\b/g, 'can not'], [/\bcannot\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/\bshan't\b/g, 'shall not'],

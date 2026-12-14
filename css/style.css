@@ -227,3 +227,6 @@ body.studying { padding-bottom: env(safe-area-inset-bottom); }
 .dict-ans .w.typo { background: #ffc53d; color: #131510; }
 .dict-ans .w.miss { background: #ff6b5a; color: #131510; }
 .dict-ru { color: var(--muted); }
+
+/* поле поиска: отступ под значок лупы (перебивает общее правило для input) */
+.search input[type=search] { padding-left: 44px; }
