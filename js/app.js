@@ -801,7 +801,7 @@
   }
 
   // ---------- Запуск ----------
-  const APP_VERSION = '1.4.1';
+  const APP_VERSION = '1.4.2';
   // ---------- Диктант: слышишь фразу и набираешь её ----------
   let dict = null;
   const CONTR = [[/\bcan't\b/g, 'can not'], [/\bcannot\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/\bshan't\b/g, 'shall not'],
@@ -991,7 +991,24 @@
     saveSettings();
   }
 
+  // Свежая версия: version.json с уникальным адресом обходит кэш GitHub и телефона.
+  // Если на сайте версия новее, один раз перезагружаемся на адрес с ?v=..., чтобы подтянуть новые файлы.
+  async function checkUpdate() {
+    try {
+      const res = await Promise.race([fetch('version.json?t=' + Date.now(), { cache: 'no-store' }), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2500))]);
+      const v = (await res.json()).v;
+      if (!v || verNum(v) <= verNum(APP_VERSION)) return false;
+      const key = 'ea.reloaded.' + v;
+      if (sessionStorage.getItem(key)) return false; // уже пробовали, не зацикливаемся
+      sessionStorage.setItem(key, '1');
+      const qs = new URLSearchParams(location.search); qs.set('v', v);
+      location.replace(location.pathname + '?' + qs.toString() + location.hash);
+      return true;
+    } catch (e) { return false; }
+  }
+
   async function boot() {
+    if (await checkUpdate()) return;
     const tgReady = setupTelegram();
     for (const file of ['data/starter.json', 'data/tatoeba.json']) {
       try {
