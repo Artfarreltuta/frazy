@@ -11,6 +11,6 @@
 ## Источники и лицензии
 
 - 18 колод по ситуациям (315 фраз с пояснениями) написаны для этого приложения.
-- Колоды «Tatoeba: частые фразы» отобраны из базы [Tatoeba](https://tatoeba.org) в сборке [manythings.org/anki](https://www.manythings.org/anki/), лицензия [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). У каждой фразы указаны номера предложений и авторы.
+- Колоды «Уровень 1–3» (фразы примерно A1–B1) отобраны из базы [Tatoeba](https://tatoeba.org) в сборке [manythings.org/anki](https://www.manythings.org/anki/), лицензия [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). У каждой фразы указаны номера предложений и авторы.
 - Алгоритм повторений: [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs), лицензия MIT (файл `js/FSRS-LICENSE.txt`).
 - Нейросетевой голос: [Kokoro-82M](https://github.com/hexgrad/kokoro), лицензия Apache 2.0, голос af_heart. Записи сделаны скриптом `tools/make_audio.py`.

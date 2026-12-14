@@ -21,7 +21,7 @@
     }
   };
 
-  const DEFAULT_SETTINGS = { newPerDay: 15, direction: 'ru-en', rate: 0.9, voiceURI: '', autoSpeak: true, neural: true, disabled: { tat2: true, tat3: true, tat4: true, tat5: true, tat6: true } };
+  const DEFAULT_SETTINGS = { newPerDay: 15, direction: 'ru-en', rate: 0.9, voiceURI: '', autoSpeak: true, neural: true, disabled: { lv2: true, lv3: true } };
   let settings = Object.assign({}, DEFAULT_SETTINGS, store.get('settings', {}));
   let progress = store.get('progress', {});      // id -> { c: карточка FSRS, u: время изменения }
   let userDecks = store.get('userDecks', []);    // свои и загруженные колоды
@@ -105,7 +105,8 @@
     return t.content.firstChild;
   }
   const DECK_EMOJI = { help: '🆘', react: '💬', cafe: '☕', taxi: '🚕', meet: '👋', shop: '🛒', home: '🏠', client: '🎬',
-    doctor: '🩺', bank: '💳', airport: '✈️', hotel: '🏨', sport: '🏃', phone: '📞', upwork: '💼', plans: '📅', opinion: '💭', smalltalk: '☀️' };
+    doctor: '🩺', bank: '💳', airport: '✈️', hotel: '🏨', sport: '🏃', phone: '📞', upwork: '💼', plans: '📅', opinion: '💭', smalltalk: '☀️',
+    lv1: '🌱', lv2: '🌿', lv3: '🌳' };
   function deckEmoji(d) {
     return DECK_EMOJI[d.id] || ({ tatoeba: '📚', user: '✍️', import: '📥' })[d.source] || '🗂️';
   }
@@ -202,11 +203,13 @@
     const due = [], fresh = [];
     let newLeft = Math.max(0, settings.newPerDay - todayStats().n) + (extraNew || 0);
     for (const d of allDecks()) {
-      if (!isEnabled(d)) continue;
+      const on = isEnabled(d);
+      // в выключенной колоде уровня начатые фразы продолжают повторяться, новые не берём
+      if (!on && !d.level) continue;
       for (const c of d.cards) {
         const p = progress[c.id];
         if (p) { if (new Date(p.c.due) <= now) due.push({ card: c, deck: d, due: new Date(p.c.due) }); }
-        else fresh.push({ card: c, deck: d, isNew: true });
+        else if (on) fresh.push({ card: c, deck: d, isNew: true });
       }
     }
     due.sort((a, b) => a.due - b.due);
@@ -397,7 +400,7 @@
   function viewDecks() {
     const groups = [
       ['Ситуации', allDecks().filter(d => d.source === 'starter')],
-      ['Частые фразы (Tatoeba)', allDecks().filter(d => d.source === 'tatoeba')],
+      ['Фразы по уровням (примерно)', allDecks().filter(d => d.source === 'tatoeba')],
       ['Мои и загруженные', allDecks().filter(d => d.source === 'user' || d.source === 'import')]
     ].filter(g => g[1].length);
     const lists = h('div', null, groups.map(([title, decks]) => {
@@ -793,7 +796,20 @@
   }
 
   // ---------- Запуск ----------
-  const APP_VERSION = '1.2.0';
+  const APP_VERSION = '1.3.0';
+  // 1.3: шесть частей Tatoeba заменили три колоды по уровням (id фраз те же, прогресс не трогаем)
+  function migrateLevels() {
+    if (settings.lvl) return;
+    const dis = settings.disabled || {};
+    if (!Object.keys(dis).some(id => /^tat\d$/.test(id))) { settings.lvl = 1; saveSettings(); return; }
+    const more = ['tat2', 'tat3', 'tat4', 'tat5', 'tat6'].some(id => !dis[id]);
+    for (const id of ['tat1', 'tat2', 'tat3', 'tat4', 'tat5', 'tat6']) delete dis[id];
+    delete dis.lv1;
+    if (more) { delete dis.lv2; delete dis.lv3; } else { dis.lv2 = true; dis.lv3 = true; }
+    settings.disabled = dis; settings.lvl = 1;
+    saveSettings();
+  }
+
   async function boot() {
     const tgReady = setupTelegram();
     for (const file of ['data/starter.json', 'data/tatoeba.json']) {
@@ -807,6 +823,7 @@
     const tg = await Promise.race([tgReady, new Promise(r => setTimeout(() => r(null), 5000))]);
     try { await Promise.race([cloudLoad(tg), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000))]); }
     catch (e) { if (tg) toast('Не удалось связаться с облаком Телеграма, прогресс пока только на устройстве'); }
+    migrateLevels();
     setTab('home');
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.register('sw.js').catch(() => {});
