@@ -28,10 +28,10 @@
   let daily = store.get('daily', {});            // дата -> { n: новых, r: повторений }
   let starterDecks = [];
 
-  function saveSettings() { settings.u = new Date().toISOString(); store.set('settings', settings); }
-  function saveProgress() { store.set('progress', progress); }
-  function saveUserDecks() { return store.set('userDecks', userDecks); }
-  function saveDaily() { store.set('daily', daily); }
+  function saveSettings() { settings.u = new Date().toISOString(); store.set('settings', settings); cloud.schedule(); }
+  function saveProgress() { store.set('progress', progress); cloud.schedule(); }
+  function saveUserDecks() { cloud.schedule(); return store.set('userDecks', userDecks); }
+  function saveDaily() { store.set('daily', daily); cloud.schedule(); }
 
   // ---------- Помощники ----------
   function h(tag, props, ...children) {
@@ -379,6 +379,7 @@
   function finishStudy() {
     const done = session ? session.done : 0;
     session = null;
+    cloud.flush();
     studyKeys = null;
     document.body.classList.remove('studying');
     const st = streak();
@@ -457,7 +458,7 @@
         if (!confirm('Удалить колоду «' + d.name + '»? Прогресс по её карточкам тоже удалится.')) return;
         for (const x of d.cards) delete progress[x.id];
         userDecks = userDecks.filter(x => x.id !== d.id);
-        saveUserDecks(); saveProgress(); setTab('decks'); toast('Колода удалена');
+        saveUserDecks(); saveProgress(); cloud.flush(); setTab('decks'); toast('Колода удалена');
       } }, 'Удалить колоду'));
     }
     const sw = h('input', { type: 'checkbox', checked: isEnabled(d), onchange: (e) => {
@@ -614,7 +615,9 @@
 
       h('h2', null, 'Резервная копия'),
       h('div', { class: 'box' },
-        h('p', { class: 'muted small', style: 'margin-top:0' }, 'Прогресс хранится только на этом устройстве. Раз в неделю сохраняй копию в «Файлы» или iCloud Drive, чтобы ничего не потерять.'),
+        h('p', { class: 'muted small', style: 'margin-top:0' }, cloud.on
+          ? 'Прогресс сохраняется в твоём аккаунте Телеграма и виден на всех твоих устройствах. Копия в файл нужна, только чтобы перенести прогресс в Safari.'
+          : 'Прогресс хранится только на этом устройстве. Раз в неделю сохраняй копию в «Файлы» или iCloud Drive, чтобы ничего не потерять. В Телеграме прогресс сохраняется в аккаунте сам.'),
         h('button', { class: 'btn-main', onclick: exportBackup }, 'Сохранить копию'),
         h('label', null, 'Восстановить из копии'), restoreFile,
         h('p'),
@@ -664,28 +667,135 @@
   }
 
   // ---------- Телеграм ----------
+  // Возвращает Telegram.WebApp, если приложение открыто внутри Телеграма, иначе null.
   function setupTelegram() {
     const inTg = /tgWebApp/.test(location.hash + location.search) || window.TelegramWebviewProxy;
-    if (!inTg) return;
-    const s = document.createElement('script');
-    s.src = 'https://telegram.org/js/telegram-web-app.js';
-    s.onload = () => {
-      const tg = window.Telegram && window.Telegram.WebApp; if (!tg) return;
-      tg.ready(); tg.expand();
-      const tp = tg.themeParams || {}; const root = document.documentElement.style;
-      if (tp.bg_color) root.setProperty('--bg', tp.secondary_bg_color || tp.bg_color);
-      if (tp.secondary_bg_color) root.setProperty('--card', tp.bg_color);
-      if (tp.text_color) root.setProperty('--text', tp.text_color);
-      if (tp.hint_color) root.setProperty('--muted', tp.hint_color);
-      // салатовый акцент оставляем свой, чтобы приложение выглядело одинаково
-    };
-    document.head.append(s);
+    if (!inTg) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://telegram.org/js/telegram-web-app.js';
+      s.onload = () => {
+        const tg = window.Telegram && window.Telegram.WebApp; if (!tg) return resolve(null);
+        tg.ready(); tg.expand();
+        const tp = tg.themeParams || {}; const root = document.documentElement.style;
+        if (tp.bg_color) root.setProperty('--bg', tp.secondary_bg_color || tp.bg_color);
+        if (tp.secondary_bg_color) root.setProperty('--card', tp.bg_color);
+        if (tp.text_color) root.setProperty('--text', tp.text_color);
+        if (tp.hint_color) root.setProperty('--muted', tp.hint_color);
+        // салатовый акцент оставляем свой, чтобы приложение выглядело одинаково
+        resolve(tg);
+      };
+      s.onerror = () => resolve(null);
+      document.head.append(s);
+    });
+  }
+
+  // ---------- Облако Телеграма ----------
+  // В Телеграме прогресс хранится ещё и в CloudStorage: он привязан к аккаунту и этому боту,
+  // виден на всех устройствах и возвращается после переустановки. Лимиты: 1024 ключа, значение до 4096 знаков.
+  // Ключи: m — служебное, s — настройки и статистика, p0..pN — прогресс по корзинам, d0..dN — свои колоды.
+  const cloud = {
+    on: false, cs: null, written: {}, timer: null, busy: false, again: false,
+    call(method, ...args) {
+      return new Promise((resolve, reject) => {
+        try { this.cs[method](...args, (err, res) => err ? reject(err) : resolve(res)); } catch (e) { reject(e); }
+      });
+    },
+    schedule(delay) {
+      if (!this.on) return;
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.flush(), delay == null ? 2500 : delay);
+    }
+  };
+  const t36 = (iso) => iso ? Math.round(new Date(iso).getTime() / 1000).toString(36) : '';
+  const f36 = (s) => s ? new Date(parseInt(s, 36) * 1000).toISOString() : null;
+  const r4 = (x) => Math.round(x * 10000) / 10000;
+  function packRec(p) {
+    const c = p.c;
+    return [t36(c.due), r4(c.stability), r4(c.difficulty), c.elapsed_days, c.scheduled_days, c.reps, c.lapses, c.learning_steps || 0, c.state, t36(c.last_review), t36(p.u)];
+  }
+  function unpackRec(a) {
+    return { c: { due: f36(a[0]), stability: a[1], difficulty: a[2], elapsed_days: a[3], scheduled_days: a[4], reps: a[5], lapses: a[6],
+      learning_steps: a[7], state: a[8], last_review: f36(a[9]) || undefined }, u: f36(a[10]) };
+  }
+  function bucketOf(id, n) { let x = 2166136261; for (let i = 0; i < id.length; i++) { x ^= id.charCodeAt(i); x = Math.imul(x, 16777619); } return (x >>> 0) % n; }
+  function chunk(str, size) { const out = []; for (let i = 0; i < str.length; i += size) out.push(str.slice(i, i + size)); return out.length ? out : ['']; }
+
+  function cloudBlobs() {
+    const ids = Object.keys(progress);
+    let n = 16; while (n < 512 && ids.length * 90 / n > 2000) n *= 2; // ~2000 знаков в корзине, большой запас до 4096
+    const buckets = Array.from({ length: n }, () => ({}));
+    for (const id of ids) buckets[bucketOf(id, n)][id] = packRec(progress[id]);
+    const out = {};
+    buckets.forEach((b, i) => { out['p' + i] = JSON.stringify(b); });
+    const decks = chunk(JSON.stringify(userDecks), 4000);
+    decks.forEach((s, i) => { out['d' + i] = s; });
+    const days = Object.keys(daily).sort().slice(-400); const y = {}; for (const k of days) y[k] = daily[k];
+    out.s = JSON.stringify({ s: settings, y });
+    out.m = JSON.stringify({ v: 1, pb: n, dn: decks.length });
+    return out;
+  }
+
+  cloud.flush = async function () {
+    if (!this.on) return;
+    if (this.busy) { this.again = true; return; }
+    this.busy = true; clearTimeout(this.timer);
+    try {
+      const blobs = cloudBlobs();
+      const keys = Object.keys(blobs).filter(k => k !== 'm');
+      for (const k of keys) if (this.written[k] !== blobs[k]) { await this.call('setItem', k, blobs[k]); this.written[k] = blobs[k]; }
+      const stale = Object.keys(this.written).filter(k => !(k in blobs));
+      if (stale.length) { await this.call('removeItems', stale); for (const k of stale) delete this.written[k]; }
+      if (this.written.m !== blobs.m) { await this.call('setItem', 'm', blobs.m); this.written.m = blobs.m; } // служебный ключ пишем последним
+    } catch (e) { /* сеть пропала: попробуем при следующем изменении */ }
+    this.busy = false;
+    if (this.again) { this.again = false; this.schedule(1000); }
+  };
+
+  // Загружает прогресс из облака и объединяет с тем, что есть на устройстве (побеждает более свежая запись).
+  async function cloudLoad(tg) {
+    if (!tg || !tg.CloudStorage || !tg.isVersionAtLeast || !tg.isVersionAtLeast('6.9')) return false;
+    cloud.cs = tg.CloudStorage;
+    const keys = await cloud.call('getKeys');
+    const vals = keys.length ? await cloud.call('getItems', keys) : {};
+    for (const k of keys) cloud.written[k] = vals[k];
+    let changed = 0;
+    if (vals.m) {
+      const m = JSON.parse(vals.m);
+      for (let i = 0; i < m.pb; i++) {
+        if (!vals['p' + i]) continue;
+        for (const [id, a] of Object.entries(JSON.parse(vals['p' + i]))) {
+          const rec = unpackRec(a);
+          if (!progress[id] || progress[id].u < rec.u) { progress[id] = rec; changed++; }
+        }
+      }
+      let deckStr = ''; for (let i = 0; i < m.dn; i++) deckStr += vals['d' + i] || '';
+      try {
+        for (const d of JSON.parse(deckStr || '[]')) {
+          const mine = userDecks.find(x => x.id === d.id);
+          if (!mine) { userDecks.push(d); changed++; }
+          else { const have = new Set(mine.cards.map(c => c.id)); for (const c of d.cards) if (!have.has(c.id)) { mine.cards.push(c); changed++; } }
+        }
+      } catch (e) {}
+      if (vals.s) {
+        const s = JSON.parse(vals.s);
+        for (const [k, v] of Object.entries(s.y || {})) {
+          const m2 = daily[k] || { n: 0, r: 0 }; daily[k] = { n: Math.max(m2.n, v.n || 0), r: Math.max(m2.r, v.r || 0) };
+        }
+        if (s.s && s.s.u && (!settings.u || s.s.u > settings.u)) { settings = Object.assign({}, DEFAULT_SETTINGS, s.s); changed++; }
+      }
+      store.set('progress', progress); store.set('userDecks', userDecks); store.set('daily', daily); store.set('settings', settings);
+    }
+    cloud.on = true;
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cloud.flush(); });
+    cloud.schedule(500); // догружаем в облако то, что было только на устройстве
+    return changed;
   }
 
   // ---------- Запуск ----------
-  const APP_VERSION = '1.1.1';
+  const APP_VERSION = '1.2.0';
   async function boot() {
-    setupTelegram();
+    const tgReady = setupTelegram();
     for (const file of ['data/starter.json', 'data/tatoeba.json']) {
       try {
         const res = await fetch(file, { cache: 'no-cache' });
@@ -694,6 +804,9 @@
         toast('Не удалось загрузить ' + file);
       }
     }
+    const tg = await Promise.race([tgReady, new Promise(r => setTimeout(() => r(null), 5000))]);
+    try { await Promise.race([cloudLoad(tg), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000))]); }
+    catch (e) { if (tg) toast('Не удалось связаться с облаком Телеграма, прогресс пока только на устройстве'); }
     setTab('home');
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.register('sw.js').catch(() => {});
