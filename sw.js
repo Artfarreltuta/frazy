@@ -1,8 +1,8 @@
 // Сохраняет файлы приложения на телефоне, чтобы оно открывалось без интернета.
-const CACHE = 'frazy-v1.4.2';
+const CACHE = 'frazy-v1.5.0';
 const FILES = [
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/fsrs.umd.js',
-  'data/starter.json', 'data/tatoeba.json', 'manifest.webmanifest', 'version.json',
+  'data/starter.json', 'data/tatoeba.json', 'data/scenes.json', 'manifest.webmanifest', 'version.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 self.addEventListener('install', (e) => {

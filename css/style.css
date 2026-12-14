@@ -230,3 +230,19 @@ body.studying { padding-bottom: env(safe-area-inset-bottom); }
 
 /* поле поиска: отступ под значок лупы (перебивает общее правило для input) */
 .search input[type=search] { padding-left: 44px; }
+
+/* Сценки */
+.scene-row { width: 100%; text-align: left; margin-bottom: 10px; }
+.chat { display: flex; flex-direction: column; gap: 10px; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+.bub { max-width: 88%; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.bub.them { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+.bub.me { align-self: flex-end; background: var(--accent); color: var(--accent-text); border-bottom-right-radius: 6px; }
+.bub .who { font-size: 12px; opacity: .65; font-weight: 600; }
+.bub .en { font-size: 18px; font-weight: 600; line-height: 1.35; }
+.bub .ru { font-size: 14px; opacity: .7; }
+.bub.me .speak { background: rgba(0,0,0,.12); color: var(--accent-text); }
+.bub.dim { opacity: .55; }
+.bub.turn { background: var(--soft); color: var(--text); border: 2px dashed var(--accent-ink); }
+.bub.turn .q { font-size: 18px; font-weight: 600; }
+.bub .hint { color: var(--accent-ink); font-weight: 600; }
+.hero.center .done { margin-top: 4px; }

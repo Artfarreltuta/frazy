@@ -48,7 +48,7 @@ def main():
     jobs = {}
     for path in files:
         data = json.load(open(path, encoding='utf-8'))
-        for deck in data['decks']:
+        for deck in data.get('decks', []):  # scenes.json озвучивает make_scene_audio.py
             for c in deck['cards']:
                 c['a'] = key(c['en'])
                 out = os.path.join(audio_dir, c['a'] + '.mp3')

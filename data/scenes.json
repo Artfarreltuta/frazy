@@ -1,0 +1,821 @@
+{
+ "version": 1,
+ "scenes": [
+  {
+   "id": "cafe",
+   "emoji": "☕",
+   "title": "Заказ в кафе",
+   "pv": "am_michael",
+   "lines": [
+    {
+     "s": "p",
+     "en": "Hi there! What can I get for you?",
+     "ru": "Здравствуйте! Что вам принести?",
+     "a": "db4a58cc3767"
+    },
+    {
+     "s": "y",
+     "en": "Can I get a large cappuccino, please?",
+     "ru": "Можно мне большой капучино, пожалуйста?",
+     "a": "1d8acf007087"
+    },
+    {
+     "s": "p",
+     "en": "Sure. For here or to go?",
+     "ru": "Конечно. Здесь или с собой?",
+     "a": "ee12f571d8df"
+    },
+    {
+     "s": "y",
+     "en": "To go, please.",
+     "ru": "С собой, пожалуйста.",
+     "a": "287c8b8d25e7"
+    },
+    {
+     "s": "p",
+     "en": "Anything else? We have fresh croissants today.",
+     "ru": "Что-нибудь ещё? Сегодня у нас свежие круассаны.",
+     "a": "e329e7bf3a1c"
+    },
+    {
+     "s": "y",
+     "en": "No, thanks. That's all.",
+     "ru": "Нет, спасибо. Это всё.",
+     "a": "619cda04595c"
+    },
+    {
+     "s": "p",
+     "en": "That's four fifty. Card or cash?",
+     "ru": "С вас четыре пятьдесят. Картой или наличными?",
+     "a": "6b15347b3753"
+    },
+    {
+     "s": "y",
+     "en": "Card, please. Can I pay with my phone?",
+     "ru": "Картой. Можно оплатить телефоном?",
+     "a": "690b97c7e4d9"
+    },
+    {
+     "s": "p",
+     "en": "Of course. Just tap here.",
+     "ru": "Конечно. Просто приложите сюда.",
+     "a": "faa465f0d0d9"
+    },
+    {
+     "s": "y",
+     "en": "Thank you. Have a nice day!",
+     "ru": "Спасибо. Хорошего дня!",
+     "a": "23ec9a6e6881"
+    }
+   ]
+  },
+  {
+   "id": "taxi",
+   "emoji": "🚕",
+   "title": "В такси до аэропорта",
+   "pv": "am_michael",
+   "lines": [
+    {
+     "s": "p",
+     "en": "Hi! Where are you going?",
+     "ru": "Привет! Куда едем?",
+     "a": "258fca93bf9d"
+    },
+    {
+     "s": "y",
+     "en": "To the airport, please. Terminal two.",
+     "ru": "В аэропорт, пожалуйста. Второй терминал.",
+     "a": "fe10e34a41b8"
+    },
+    {
+     "s": "p",
+     "en": "No problem. Are you in a hurry?",
+     "ru": "Без проблем. Вы торопитесь?",
+     "a": "2ebbadf2add7"
+    },
+    {
+     "s": "y",
+     "en": "A little. My flight is at nine.",
+     "ru": "Немного. У меня рейс в девять.",
+     "a": "a588cadcbc81"
+    },
+    {
+     "s": "p",
+     "en": "Don't worry, we'll be there in thirty minutes.",
+     "ru": "Не волнуйтесь, будем там через тридцать минут.",
+     "a": "aa9e3e4dbbb9"
+    },
+    {
+     "s": "y",
+     "en": "Great. Could you turn the air conditioning down a bit?",
+     "ru": "Отлично. Можете немного убавить кондиционер?",
+     "a": "9fe271b5e519"
+    },
+    {
+     "s": "p",
+     "en": "Sure. Is that better?",
+     "ru": "Конечно. Так лучше?",
+     "a": "11508c2be54a"
+    },
+    {
+     "s": "y",
+     "en": "Yes, much better, thanks.",
+     "ru": "Да, гораздо лучше, спасибо.",
+     "a": "20624f3bf26c"
+    },
+    {
+     "s": "p",
+     "en": "Here we are. Terminal two.",
+     "ru": "Приехали. Второй терминал.",
+     "a": "aeba6eb9989b"
+    },
+    {
+     "s": "y",
+     "en": "Thanks a lot. Keep the change.",
+     "ru": "Большое спасибо. Сдачи не надо.",
+     "a": "635ea4adff04"
+    }
+   ]
+  },
+  {
+   "id": "pharmacy",
+   "emoji": "💊",
+   "title": "В аптеке",
+   "pv": "bf_emma",
+   "lines": [
+    {
+     "s": "p",
+     "en": "Hello. How can I help you?",
+     "ru": "Здравствуйте. Чем могу помочь?",
+     "a": "010cb0621dce"
+    },
+    {
+     "s": "y",
+     "en": "Hi. I have a sore throat. Do you have something for it?",
+     "ru": "Здравствуйте. У меня болит горло. Есть что-нибудь от этого?",
+     "a": "f4217d557cec"
+    },
+    {
+     "s": "p",
+     "en": "Do you have a fever?",
+     "ru": "У вас есть температура?",
+     "a": "9ede76265979"
+    },
+    {
+     "s": "y",
+     "en": "No, I don't. Just a sore throat and a runny nose.",
+     "ru": "Нет. Только горло болит и насморк.",
+     "a": "b0778cc70ca5"
+    },
+    {
+     "s": "p",
+     "en": "Then try these lozenges. Take one every three hours.",
+     "ru": "Тогда попробуйте эти пастилки. По одной каждые три часа.",
+     "a": "c905a734a8ec"
+    },
+    {
+     "s": "y",
+     "en": "Do I need a prescription?",
+     "ru": "Нужен рецепт?",
+     "a": "690ba5a55597"
+    },
+    {
+     "s": "p",
+     "en": "No, you don't.",
+     "ru": "Нет, не нужен.",
+     "a": "14824f719ed0"
+    },
+    {
+     "s": "y",
+     "en": "Okay, I'll take them. How much are they?",
+     "ru": "Хорошо, возьму. Сколько они стоят?",
+     "a": "12ef3d388506"
+    },
+    {
+     "s": "p",
+     "en": "That's eight fifty.",
+     "ru": "С вас восемь пятьдесят.",
+     "a": "8f501f7cbc9b"
+    },
+    {
+     "s": "y",
+     "en": "Here you go. Thanks for your help.",
+     "ru": "Вот, держите. Спасибо за помощь.",
+     "a": "0f1b814b777d"
+    }
+   ]
+  },
+  {
+   "id": "meet",
+   "emoji": "👋",
+   "title": "Знакомство",
+   "pv": "bf_emma",
+   "lines": [
+    {
+     "s": "p",
+     "en": "Hi, I don't think we've met. I'm Sarah.",
+     "ru": "Привет, кажется, мы не знакомы. Я Сара.",
+     "a": "50dcbb7cc98c"
+    },
+    {
+     "s": "y",
+     "en": "Nice to meet you, Sarah. I'm Max.",
+     "ru": "Приятно познакомиться, Сара. Я Макс.",
+     "a": "8b444618f6f9"
+    },
+    {
+     "s": "p",
+     "en": "Nice to meet you too. Where are you from?",
+     "ru": "Мне тоже. Откуда ты?",
+     "a": "f79ebc3f582f"
+    },
+    {
+     "s": "y",
+     "en": "I'm from Russia, but I live in Tbilisi now.",
+     "ru": "Я из России, но сейчас живу в Тбилиси.",
+     "a": "b83d1f419a71"
+    },
+    {
+     "s": "p",
+     "en": "Oh, cool! What do you do?",
+     "ru": "О, здорово! Чем занимаешься?",
+     "a": "185b3ccd5842"
+    },
+    {
+     "s": "y",
+     "en": "I'm a video editor. I work online.",
+     "ru": "Я монтажёр видео. Работаю онлайн.",
+     "a": "dd54ac5a8f6b"
+    },
+    {
+     "s": "p",
+     "en": "That sounds interesting. How long have you been here?",
+     "ru": "Звучит интересно. Давно ты здесь?",
+     "a": "a124f72bbf4b"
+    },
+    {
+     "s": "y",
+     "en": "About three months. I still don't know the city well.",
+     "ru": "Около трёх месяцев. Я пока плохо знаю город.",
+     "a": "2bb2c2a17013"
+    },
+    {
+     "s": "p",
+     "en": "I can show you some nice places if you want.",
+     "ru": "Могу показать тебе классные места, если хочешь.",
+     "a": "f0a23c87d288"
+    },
+    {
+     "s": "y",
+     "en": "That would be great! Let's swap numbers.",
+     "ru": "Было бы здорово! Давай обменяемся номерами.",
+     "a": "a40ea0350f85"
+    }
+   ]
+  },
+  {
+   "id": "doctor",
+   "emoji": "🩺",
+   "title": "У врача",
+   "pv": "am_michael",
+   "lines": [
+    {
+     "s": "p",
+     "en": "Good morning. What seems to be the problem?",
+     "ru": "Доброе утро. На что жалуетесь?",
+     "a": "15d46ed3b9ca"
+    },
+    {
+     "s": "y",
+     "en": "I've had a headache for three days.",
+     "ru": "У меня три дня болит голова.",
+     "a": "8e4bb2e52650"
+    },
+    {
+     "s": "p",
+     "en": "Do you have any other symptoms?",
+     "ru": "Есть другие симптомы?",
+     "a": "a4c700de7435"
+    },
+    {
+     "s": "y",
+     "en": "I feel tired, and I can't sleep well.",
+     "ru": "Я чувствую усталость и плохо сплю.",
+     "a": "7d2fbd0d01e9"
+    },
+    {
+     "s": "p",
+     "en": "Are you taking any medication?",
+     "ru": "Вы принимаете какие-нибудь лекарства?",
+     "a": "23b1b5684f95"
+    },
+    {
+     "s": "y",
+     "en": "Only painkillers, but they don't help much.",
+     "ru": "Только обезболивающие, но они мало помогают.",
+     "a": "8db3007d8ae3"
+    },
+    {
+     "s": "p",
+     "en": "Let me check your blood pressure. It's a little high.",
+     "ru": "Давайте измерю давление. Немного высокое.",
+     "a": "887bef450808"
+    },
+    {
+     "s": "y",
+     "en": "Is it serious?",
+     "ru": "Это серьёзно?",
+     "a": "0684ebe5c32d"
+    },
+    {
+     "s": "p",
+     "en": "Not really, but you should rest more. Come back in a week.",
+     "ru": "Не особо, но вам нужно больше отдыхать. Приходите через неделю.",
+     "a": "7ba959d527d3"
+    },
+    {
+     "s": "y",
+     "en": "Okay. Thank you, doctor.",
+     "ru": "Хорошо. Спасибо, доктор.",
+     "a": "ddfadeb1def7"
+    }
+   ]
+  },
+  {
+   "id": "hotel",
+   "emoji": "🏨",
+   "title": "Заселение в отель",
+   "pv": "bf_emma",
+   "lines": [
+    {
+     "s": "p",
+     "en": "Good evening. Welcome to our hotel.",
+     "ru": "Добрый вечер. Добро пожаловать в наш отель.",
+     "a": "ed6bde6d24f1"
+    },
+    {
+     "s": "y",
+     "en": "Hi. I have a reservation for three nights.",
+     "ru": "Здравствуйте. У меня бронь на три ночи.",
+     "a": "f632c44c8b74"
+    },
+    {
+     "s": "p",
+     "en": "Can I see your passport, please?",
+     "ru": "Можно ваш паспорт, пожалуйста?",
+     "a": "6c154a46615e"
+    },
+    {
+     "s": "y",
+     "en": "Here you go. What time is breakfast?",
+     "ru": "Вот, пожалуйста. Во сколько завтрак?",
+     "a": "ba083e6fd009"
+    },
+    {
+     "s": "p",
+     "en": "From seven to ten, on the first floor.",
+     "ru": "С семи до десяти, на первом этаже.",
+     "a": "1290d911337c"
+    },
+    {
+     "s": "y",
+     "en": "And what's the Wi-Fi password?",
+     "ru": "А какой пароль от вайфая?",
+     "a": "119a2ebf157c"
+    },
+    {
+     "s": "p",
+     "en": "It's on the card with your key.",
+     "ru": "Он на карточке вместе с ключом.",
+     "a": "4fa699264dab"
+    },
+    {
+     "s": "y",
+     "en": "Great. What time is check-out?",
+     "ru": "Отлично. Во сколько выезд?",
+     "a": "b6d05f2eda5d"
+    },
+    {
+     "s": "p",
+     "en": "At twelve. Can I help you with anything else?",
+     "ru": "В двенадцать. Чем-то ещё могу помочь?",
+     "a": "7fe6b0029109"
+    },
+    {
+     "s": "y",
+     "en": "No, that's everything. Thank you!",
+     "ru": "Нет, это всё. Спасибо!",
+     "a": "e4c188a268df"
+    }
+   ]
+  },
+  {
+   "id": "airport",
+   "emoji": "✈️",
+   "title": "Регистрация в аэропорту",
+   "pv": "am_michael",
+   "lines": [
+    {
+     "s": "p",
+     "en": "Hello. Where are you flying today?",
+     "ru": "Здравствуйте. Куда летите сегодня?",
+     "a": "c614eb968d16"
+    },
+    {
+     "s": "y",
+     "en": "To Istanbul. Here's my passport.",
+     "ru": "В Стамбул. Вот мой паспорт.",
+     "a": "a7bb96a66201"
+    },
+    {
+     "s": "p",
+     "en": "Thank you. Do you have any bags to check in?",
+     "ru": "Спасибо. У вас есть багаж для сдачи?",
+     "a": "7e4d86678474"
+    },
+    {
+     "s": "y",
+     "en": "Just one suitcase. This backpack is my carry-on.",
+     "ru": "Только один чемодан. Этот рюкзак — ручная кладь.",
+     "a": "21bd3c35702b"
+    },
+    {
+     "s": "p",
+     "en": "Could you put the suitcase on the scale, please?",
+     "ru": "Поставьте, пожалуйста, чемодан на весы.",
+     "a": "5e4238351d17"
+    },
+    {
+     "s": "y",
+     "en": "Sure. Can I get a window seat?",
+     "ru": "Конечно. Можно место у окна?",
+     "a": "3a842614e0ce"
+    },
+    {
+     "s": "p",
+     "en": "Let me see. Yes, fourteen A, by the window.",
+     "ru": "Сейчас посмотрю. Да, 14A, у окна.",
+     "a": "8c92115d0a40"
+    },
+    {
+     "s": "y",
+     "en": "Perfect. Which gate is it?",
+     "ru": "Отлично. Какой выход на посадку?",
+     "a": "6054219ce930"
+    },
+    {
+     "s": "p",
+     "en": "Gate twelve. Boarding starts at ten fifteen.",
+     "ru": "Выход двенадцать. Посадка начинается в десять пятнадцать.",
+     "a": "5b1992c1bb8b"
+    },
+    {
+     "s": "y",
+     "en": "Thanks. Have a good day.",
+     "ru": "Спасибо. Хорошего дня.",
+     "a": "fc7a40275f38"
+    }
+   ]
+  },
+  {
+   "id": "client",
+   "emoji": "🎬",
+   "title": "Созвон с клиентом",
+   "pv": "am_michael",
+   "lines": [
+    {
+     "s": "p",
+     "en": "Hi! Can you hear me okay?",
+     "ru": "Привет! Меня хорошо слышно?",
+     "a": "7c4dd95e5443"
+    },
+    {
+     "s": "y",
+     "en": "Yes, I can hear you. Can you hear me?",
+     "ru": "Да, слышу. А меня слышно?",
+     "a": "735e4c4551ca"
+    },
+    {
+     "s": "p",
+     "en": "Yes, perfect. So, I need short clips from my podcast.",
+     "ru": "Да, отлично. Итак, мне нужны короткие клипы из моего подкаста.",
+     "a": "a5e3cbac5382"
+    },
+    {
+     "s": "y",
+     "en": "Sure. How many clips do you need per week?",
+     "ru": "Конечно. Сколько клипов нужно в неделю?",
+     "a": "590d0501afca"
+    },
+    {
+     "s": "p",
+     "en": "About ten. Each one under a minute.",
+     "ru": "Около десяти. Каждый до минуты.",
+     "a": "d7798502ffb6"
+    },
+    {
+     "s": "y",
+     "en": "Got it. Do you want subtitles and music?",
+     "ru": "Понял. Нужны субтитры и музыка?",
+     "a": "bf34702140b2"
+    },
+    {
+     "s": "p",
+     "en": "Subtitles for sure. Music is up to you.",
+     "ru": "Субтитры обязательно. Музыка на твоё усмотрение.",
+     "a": "e5c998b1a5e2"
+    },
+    {
+     "s": "y",
+     "en": "Okay. Can you send me an example of a style you like?",
+     "ru": "Хорошо. Можешь прислать пример стиля, который тебе нравится?",
+     "a": "bb301c1de8bd"
+    },
+    {
+     "s": "p",
+     "en": "Sure, I'll send a link after the call. When can you start?",
+     "ru": "Конечно, пришлю ссылку после звонка. Когда сможешь начать?",
+     "a": "e727ae7bc079"
+    },
+    {
+     "s": "y",
+     "en": "I can start tomorrow and send the first clip in two days.",
+     "ru": "Могу начать завтра и прислать первый клип через два дня.",
+     "a": "1dddc70b9d1a"
+    }
+   ]
+  },
+  {
+   "id": "edits",
+   "emoji": "💼",
+   "title": "Правки от клиента",
+   "pv": "am_michael",
+   "lines": [
+    {
+     "s": "p",
+     "en": "Hi, I watched the video. It looks great!",
+     "ru": "Привет, посмотрел видео. Выглядит отлично!",
+     "a": "dcb3a591083a"
+    },
+    {
+     "s": "y",
+     "en": "Thank you! Do you want any changes?",
+     "ru": "Спасибо! Нужно что-то поправить?",
+     "a": "676332f7a030"
+    },
+    {
+     "s": "p",
+     "en": "Just a few. Can you make the subtitles bigger?",
+     "ru": "Совсем немного. Можешь сделать субтитры крупнее?",
+     "a": "46bac7234194"
+    },
+    {
+     "s": "y",
+     "en": "Sure, no problem. Anything else?",
+     "ru": "Конечно, без проблем. Что-нибудь ещё?",
+     "a": "566b5f3726fb"
+    },
+    {
+     "s": "p",
+     "en": "And please cut the first five seconds.",
+     "ru": "И, пожалуйста, вырежи первые пять секунд.",
+     "a": "6cfc88a374d9"
+    },
+    {
+     "s": "y",
+     "en": "Okay. I'll send the new version in an hour.",
+     "ru": "Хорошо. Пришлю новую версию через час.",
+     "a": "d2e60eeef888"
+    },
+    {
+     "s": "p",
+     "en": "Great. Also, I'd like to order ten more videos.",
+     "ru": "Отлично. И ещё я хочу заказать ещё десять видео.",
+     "a": "9b1fd00b8e34"
+    },
+    {
+     "s": "y",
+     "en": "Awesome! Should I send you a new offer?",
+     "ru": "Супер! Прислать тебе новое предложение?",
+     "a": "a44d86c37fb0"
+    },
+    {
+     "s": "p",
+     "en": "Yes, please. Same price as before?",
+     "ru": "Да, пожалуйста. По той же цене?",
+     "a": "b8ca81720c2a"
+    },
+    {
+     "s": "y",
+     "en": "Yes, same price. Thanks for working with me!",
+     "ru": "Да, по той же цене. Спасибо, что работаешь со мной!",
+     "a": "d8d1a1be9255"
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "emoji": "🏠",
+   "title": "Звонок хозяину квартиры",
+   "pv": "am_michael",
+   "lines": [
+    {
+     "s": "p",
+     "en": "Hello?",
+     "ru": "Алло?",
+     "a": "572c2a5b7967"
+    },
+    {
+     "s": "y",
+     "en": "Hi, it's your tenant from the apartment on the fifth floor.",
+     "ru": "Здравствуйте, это ваш жилец из квартиры на пятом этаже.",
+     "a": "f6c4bf3368f7"
+    },
+    {
+     "s": "p",
+     "en": "Oh, hi! Is everything okay?",
+     "ru": "О, привет! Всё в порядке?",
+     "a": "cd855c037b67"
+    },
+    {
+     "s": "y",
+     "en": "Not really. There's been no hot water since this morning.",
+     "ru": "Не совсем. С утра нет горячей воды.",
+     "a": "41da74247baa"
+    },
+    {
+     "s": "p",
+     "en": "Oh no. Did you check the boiler?",
+     "ru": "Ой. Вы проверяли бойлер?",
+     "a": "04688d31a25e"
+    },
+    {
+     "s": "y",
+     "en": "Yes, it's not working. There's a red light on it.",
+     "ru": "Да, он не работает. На нём горит красная лампочка.",
+     "a": "039e52931b79"
+    },
+    {
+     "s": "p",
+     "en": "Okay, I'll call a plumber. Will you be home tomorrow morning?",
+     "ru": "Хорошо, я вызову сантехника. Вы будете дома завтра утром?",
+     "a": "c1baa3d3ed03"
+    },
+    {
+     "s": "y",
+     "en": "Yes, I'll be home until twelve.",
+     "ru": "Да, буду дома до двенадцати.",
+     "a": "961daf9f181f"
+    },
+    {
+     "s": "p",
+     "en": "Great, he'll come around ten.",
+     "ru": "Отлично, он придёт около десяти.",
+     "a": "99a45d17af0e"
+    },
+    {
+     "s": "y",
+     "en": "Thank you so much.",
+     "ru": "Большое спасибо.",
+     "a": "6369bfb91172"
+    }
+   ]
+  },
+  {
+   "id": "shop",
+   "emoji": "🛒",
+   "title": "В магазине одежды",
+   "pv": "bf_emma",
+   "lines": [
+    {
+     "s": "p",
+     "en": "Hi! Are you looking for anything special?",
+     "ru": "Привет! Ищете что-то конкретное?",
+     "a": "eb6bdda32284"
+    },
+    {
+     "s": "y",
+     "en": "Yes, I'm looking for a warm jacket.",
+     "ru": "Да, я ищу тёплую куртку.",
+     "a": "fcc163187566"
+    },
+    {
+     "s": "p",
+     "en": "What size do you wear?",
+     "ru": "Какой у вас размер?",
+     "a": "e383024ef317"
+    },
+    {
+     "s": "y",
+     "en": "Medium, I think.",
+     "ru": "Думаю, M.",
+     "a": "1a2fbe5fd8f7"
+    },
+    {
+     "s": "p",
+     "en": "Here are some in medium. Would you like to try one on?",
+     "ru": "Вот несколько размера M. Хотите примерить?",
+     "a": "bca6462caa5c"
+    },
+    {
+     "s": "y",
+     "en": "Yes, please. Where are the fitting rooms?",
+     "ru": "Да, пожалуйста. Где примерочные?",
+     "a": "473e8114b3ec"
+    },
+    {
+     "s": "p",
+     "en": "Just over there, on the left.",
+     "ru": "Вон там, слева.",
+     "a": "5110460749da"
+    },
+    {
+     "s": "y",
+     "en": "It's a little tight. Do you have it in large?",
+     "ru": "Немного тесновата. Есть размер L?",
+     "a": "5e8a768017a4"
+    },
+    {
+     "s": "p",
+     "en": "Yes, here you go.",
+     "ru": "Да, вот, пожалуйста.",
+     "a": "e984baa30b8f"
+    },
+    {
+     "s": "y",
+     "en": "This one fits perfectly. I'll take it.",
+     "ru": "Эта сидит идеально. Беру.",
+     "a": "cd67ab17dd8d"
+    }
+   ]
+  },
+  {
+   "id": "neighbor",
+   "emoji": "☀️",
+   "title": "Болтовня с соседом",
+   "pv": "bf_emma",
+   "lines": [
+    {
+     "s": "p",
+     "en": "Morning! Lovely weather today, isn't it?",
+     "ru": "Доброе утро! Чудесная погода сегодня, правда?",
+     "a": "cc47c479e823"
+    },
+    {
+     "s": "y",
+     "en": "Yes, finally some sun!",
+     "ru": "Да, наконец-то солнце!",
+     "a": "41f2cf535232"
+    },
+    {
+     "s": "p",
+     "en": "Are you going for a run again?",
+     "ru": "Опять на пробежку?",
+     "a": "e2e1593c8b85"
+    },
+    {
+     "s": "y",
+     "en": "Yes, I try to run every other day.",
+     "ru": "Да, стараюсь бегать через день.",
+     "a": "8c10fb9c7d7e"
+    },
+    {
+     "s": "p",
+     "en": "Good for you. Where do you usually run?",
+     "ru": "Молодец. Где обычно бегаешь?",
+     "a": "94899b3d0744"
+    },
+    {
+     "s": "y",
+     "en": "In the park near the river. It's really nice there.",
+     "ru": "В парке у реки. Там очень хорошо.",
+     "a": "fe5491cefcfe"
+    },
+    {
+     "s": "p",
+     "en": "Maybe I should join you sometime.",
+     "ru": "Может, мне как-нибудь присоединиться?",
+     "a": "e82a9314851d"
+    },
+    {
+     "s": "y",
+     "en": "Sure, why not? I usually go at eight.",
+     "ru": "Конечно, почему бы и нет? Я обычно выхожу в восемь.",
+     "a": "63df2aea50d4"
+    },
+    {
+     "s": "p",
+     "en": "Sounds good. See you around!",
+     "ru": "Звучит отлично. Ещё увидимся!",
+     "a": "d5df002dde74"
+    },
+    {
+     "s": "y",
+     "en": "See you!",
+     "ru": "Увидимся!",
+     "a": "4cf24554ad7d"
+    }
+   ]
+  }
+ ]
+}

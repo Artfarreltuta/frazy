@@ -235,6 +235,7 @@
   function setTab(tab) {
     currentTab = tab;
     studyKeys = null;
+    stopSceneAudio();
     document.body.classList.remove('studying');
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
     ({ home: viewHome, decks: viewDecks, add: viewAdd, settings: viewSettings })[tab]();
@@ -275,6 +276,8 @@
       hero,
       h('button', { class: 'wide-btn', onclick: startDictation }, h('span', { class: 'wb-ico' }, '✍️'),
         h('span', null, h('b', null, 'Диктант'), h('small', null, 'Слушаешь фразу и пишешь её')), h('span', { class: 'wb-go' }, '›')),
+      scenes.length ? h('button', { class: 'wide-btn', onclick: viewScenes }, h('span', { class: 'wb-ico' }, '🎭'),
+        h('span', null, h('b', null, 'Сценки'), h('small', null, 'Диалоги: отвечаешь вслух за себя')), h('span', { class: 'wb-go' }, '›')) : null,
       h('div', { class: 'tiles' },
         h('button', { class: 'tile', onclick: () => setTab('decks') }, h('b', null, learned), h('span', null, 'фраз в работе')),
         h('button', { class: 'tile', onclick: () => setTab('decks') }, h('b', null, on + ' из ' + decks.length), h('span', null, 'колод включено ›'))),
@@ -801,7 +804,149 @@
   }
 
   // ---------- Запуск ----------
-  const APP_VERSION = '1.4.2';
+  const APP_VERSION = '1.5.0';
+  // ---------- Сценки-диалоги ----------
+  let scenes = [];
+  let sceneRun = 0; // номер текущего проигрывания: старые колбэки по нему понимают, что их отменили
+  function stopSceneAudio() {
+    sceneRun++;
+    if (player) { player.onended = null; player.onerror = null; player.pause(); }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+  }
+  // Проигрывает одну реплику и вызывает done, когда она закончилась
+  function playLine(ln, done) {
+    const run = ++sceneRun;
+    let finished = false;
+    const end = () => { if (finished || run !== sceneRun) return; finished = true; if (player) player.onended = null; done && done(); };
+    const tts = () => {
+      if (!('speechSynthesis' in window)) { setTimeout(end, 1500); return; }
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(ln.en);
+      const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+      u.rate = settings.rate; u.onend = end; u.onerror = end;
+      speechSynthesis.speak(u);
+      setTimeout(end, 2000 + ln.en.length * 120); // запасной таймер, если onend не придёт
+    };
+    if (ln.a && settings.neural !== false && player) {
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      player.pause();
+      player.onended = end;
+      player.onerror = () => { if (!finished && run === sceneRun) tts(); };
+      player.src = 'audio/' + ln.a + '.mp3';
+      player.playbackRate = settings.rate; player.preservesPitch = true;
+      const p = player.play();
+      if (p && p.catch) p.catch(() => { if (!finished && run === sceneRun) tts(); });
+    } else tts();
+  }
+  function sceneDone(id) { return (settings.scenes && settings.scenes[id]) || 0; }
+  function bubble(ln, scene, opts) {
+    const mine = ln.s === 'y';
+    return h('div', { class: 'bub ' + (mine ? 'me' : 'them') + (opts && opts.cls ? ' ' + opts.cls : '') },
+      h('div', { class: 'who' }, mine ? 'Ты' : scene.emoji + ' Собеседник'),
+      h('div', { class: 'row' }, h('div', { class: 'en', style: 'flex:1' }, ln.en),
+        h('button', { class: 'speak sm', 'aria-label': 'Озвучить', onclick: (e) => { e.stopPropagation(); playLine(ln); } }, icon('speak'))),
+      h('div', { class: 'ru' }, ln.ru));
+  }
+  function scrollDown(el) { if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'end' }); }
+
+  function viewScenes() {
+    stopSceneAudio();
+    document.body.classList.add('studying');
+    studyKeys = null;
+    render(
+      h('div', { class: 'study-top' },
+        h('button', { class: 'close', 'aria-label': 'Выйти', onclick: () => setTab('home') }, icon('close')),
+        h('h2', { style: 'margin:0;flex:1' }, 'Сценки')),
+      h('p', { class: 'muted' }, 'Короткие разговоры из жизни. Сначала послушай, потом сыграй свою роль: говори свои реплики вслух.'),
+      scenes.map(sc => {
+        const n = sceneDone(sc.id);
+        return h('button', { class: 'deck scene-row', onclick: () => viewScene(sc) },
+          h('div', { class: 'ico' }, sc.emoji),
+          h('div', { class: 'info' }, h('div', { class: 'name' }, sc.title),
+            h('div', { class: 'meta' }, sc.lines.length + ' реплик' + (n ? ' · сыграно ' + n + ' ' + plural(n, 'раз', 'раза', 'раз') + ' ✓' : ''))),
+          h('span', { class: 'wb-go' }, '›'));
+      }));
+  }
+
+  function viewScene(sc, mode) {
+    stopSceneAudio();
+    document.body.classList.add('studying');
+    const header = h('div', { class: 'study-top' },
+      h('button', { class: 'close', 'aria-label': 'К списку сценок', onclick: viewScenes }, icon('close')),
+      h('h2', { style: 'margin:0;flex:1' }, sc.emoji + ' ' + sc.title));
+    const chat = h('div', { class: 'chat' });
+    const dock = h('div', { class: 'dock' });
+    if (!mode) {
+      dock.append(h('div', { class: 'row' },
+        h('button', { onclick: () => viewScene(sc, 'listen') }, '🎧 Послушать'),
+        h('button', { class: 'btn-main', onclick: () => viewScene(sc, 'role') }, '🗣️ Сыграть свою роль')));
+      render(header,
+        h('p', { class: 'muted' }, 'Сначала послушай весь диалог с переводом. Потом нажми «Сыграть свою роль»: собеседник говорит сам, а ты отвечаешь вслух по подсказке на русском.'),
+        chat, dock);
+      sc.lines.forEach(ln => chat.append(bubble(ln, sc, { cls: 'dim' })));
+      return;
+    }
+    render(header, chat, dock);
+    if (mode === 'listen') {
+      const stopBtn = h('button', { onclick: () => { stopSceneAudio(); viewScene(sc); } }, '⏹ Стоп');
+      dock.append(h('div', { class: 'row' }, stopBtn, h('button', { class: 'btn-main', onclick: () => viewScene(sc, 'role') }, '🗣️ Сыграть свою роль')));
+      let i = 0;
+      const next = () => {
+        if (i >= sc.lines.length) { stopBtn.replaceWith(h('button', { onclick: () => viewScene(sc, 'listen') }, '↺ Ещё раз')); return; }
+        const ln = sc.lines[i++]; const b = bubble(ln, sc); chat.append(b); scrollDown(b);
+        playLine(ln, () => setTimeout(() => { if (document.body.contains(chat)) next(); }, 450));
+      };
+      next();
+      return;
+    }
+    // Своя роль: реплики собеседника звучат сами, свою говоришь вслух, потом проверяешь
+    let i = 0;
+    const step = () => {
+      if (!document.body.contains(chat)) return;
+      if (i >= sc.lines.length) return finishScene(sc, chat, dock);
+      const ln = sc.lines[i];
+      if (ln.s === 'p') {
+        i++;
+        const b = bubble(ln, sc); chat.append(b); scrollDown(b);
+        dock.replaceChildren(h('div', { class: 'row' }, h('button', { onclick: () => playLine(ln, () => {}) }, '🔁 Повторить собеседника')));
+        playLine(ln, () => setTimeout(step, 400));
+        return;
+      }
+      // моя реплика
+      const words = ln.en.split(' ');
+      const hint = h('div', { class: 'hint' });
+      const turn = h('div', { class: 'bub me turn' },
+        h('div', { class: 'who' }, 'Твоя очередь, скажи вслух:'),
+        h('div', { class: 'q' }, ln.ru), hint);
+      chat.append(turn); scrollDown(turn);
+      let hints = 0;
+      const reveal = () => {
+        i++;
+        const b = bubble(ln, sc); turn.replaceWith(b); scrollDown(b);
+        dock.replaceChildren(h('div', { class: 'row' },
+          h('button', { onclick: () => playLine(ln, () => {}) }, '🔁 Ещё раз'),
+          h('button', { class: 'btn-main', onclick: () => { stopSceneAudio(); step(); } }, i >= sc.lines.length ? 'Готово' : 'Дальше')));
+        // после своей реплики послушай, как она звучит, и повтори за диктором
+        playLine(ln, () => {});
+      };
+      dock.replaceChildren(h('div', { class: 'row' },
+        h('button', { onclick: () => { hints = Math.min(words.length, hints + 2); hint.textContent = words.slice(0, hints).join(' ') + (hints < words.length ? ' …' : ''); } }, '💡 Подсказка'),
+        h('button', { class: 'btn-main', onclick: reveal }, 'Показать ответ')));
+    };
+    step();
+  }
+  function finishScene(sc, chat, dock) {
+    settings.scenes = Object.assign({}, settings.scenes || {});
+    settings.scenes[sc.id] = (settings.scenes[sc.id] || 0) + 1;
+    saveSettings(); cloud.flush();
+    const done = h('div', { class: 'hero center' }, h('div', { style: 'font-size:40px' }, '🎉'), h('div', { class: 'done' }, 'Сценка пройдена'),
+      h('div', { class: 'label' }, 'Сыграй её ещё раз завтра: с каждым разом фразы будут вылетать быстрее.'));
+    chat.append(done); scrollDown(done);
+    dock.replaceChildren(h('div', { class: 'row' },
+      h('button', { onclick: () => viewScene(sc, 'role') }, '↺ Ещё раз'),
+      h('button', { class: 'btn-main', onclick: viewScenes }, 'Другие сценки')));
+  }
+
   // ---------- Диктант: слышишь фразу и набираешь её ----------
   let dict = null;
   const CONTR = [[/\bcan't\b/g, 'can not'], [/\bcannot\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/\bshan't\b/g, 'shall not'],
@@ -918,6 +1063,11 @@
   // ---------- Инструкция и «Что нового» ----------
   // При каждой новой функции добавляй запись в начало WHATS_NEW и поднимай APP_VERSION (см. CLAUDE.md).
   const WHATS_NEW = [
+    { v: '1.5.0', items: [
+      'Новое на главной: «Сценки». 12 коротких диалогов: кафе, такси, аптека, врач, отель, аэропорт, созвон с клиентом и другие.',
+      'Сначала слушаешь диалог с переводом. Потом играешь свою роль: собеседник говорит сам, а ты отвечаешь вслух по подсказке на русском и сверяешься с ответом.',
+      'У собеседника свой голос, твои реплики звучат тем же голосом, что и карточки.'
+    ] },
     { v: '1.4.0', items: [
       'Новый режим «Диктант» на главной: слушаешь фразу и набираешь её по-английски.',
       'Можно послушать ещё раз или медленнее. После проверки видно, какие слова верные, где опечатка, а что пропущено.',
@@ -934,7 +1084,7 @@
     { e: '👋', t: 'Привет! Это «Фразы»', p: ['Здесь учат английский целыми фразами, которые нужны в жизни: в кафе, в такси, у врача, в разговоре с клиентом.', 'Каждый день: немного новых фраз и повторение старых. Хватает 10–15 минут.'] },
     { e: '🗣️', t: 'Как заниматься', p: ['Видишь фразу по-русски. Скажи её вслух по-английски, даже если не уверен.', 'Нажми на карточку, сравни с ответом и послушай голос. Повтори фразу вслух вслед за ним.'] },
     { e: '✅', t: 'Честно оцени себя', p: ['«Снова»: не вспомнил. «Трудно»: вспомнил с трудом. «Хорошо»: вспомнил. «Легко»: сразу.', 'По оценке приложение само решает, когда показать фразу снова: трудные чаще, лёгкие реже.'] },
-    { e: '🗂️', t: 'Колоды и уровни', p: ['Во вкладке «Колоды» включай нужные ситуации и уровни сложности. Там же поиск по всем фразам.', 'На главной есть «Диктант»: слушаешь фразу и пишешь её. Во вкладке «Добавить» можно записать свои фразы.'] },
+    { e: '🗂️', t: 'Колоды и уровни', p: ['Во вкладке «Колоды» включай нужные ситуации и уровни сложности. Там же поиск по всем фразам.', 'На главной есть «Диктант» (слушаешь фразу и пишешь её) и «Сценки» (диалоги, где ты отвечаешь вслух). Во вкладке «Добавить» можно записать свои фразы.'] },
     { e: '☁️', t: 'Прогресс сохраняется', p: ['В Телеграме прогресс хранится в твоём аккаунте: можно удалить чат с ботом, вернуться и продолжить.', 'В браузере прогресс живёт на этом устройстве. Резервную копию можно сохранить в «Настройках».'] }
   ];
   function verNum(v) { return String(v || '0').split('.').reduce((a, x) => a * 1000 + (+x || 0), 0); }
@@ -1010,6 +1160,7 @@
   async function boot() {
     if (await checkUpdate()) return;
     const tgReady = setupTelegram();
+    try { scenes = (await (await fetch('data/scenes.json', { cache: 'no-cache' })).json()).scenes || []; } catch (e) { scenes = []; }
     for (const file of ['data/starter.json', 'data/tatoeba.json']) {
       try {
         const res = await fetch(file, { cache: 'no-cache' });
