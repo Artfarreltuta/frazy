@@ -1,0 +1,147 @@
+# Испанские сценки для «Фраз». Написаны для этого приложения.
+# «## id | эмодзи | название | голос собеседника», дальше «p или y | испанский | русский».
+# Твои реплики (y) читает голос Доры (ef_dora), собеседника читают em_alex или em_santa.
+
+## cafe | ☕ | Заказ в кафе | em_alex
+p | ¡Hola! ¿Qué le pongo? | Здравствуйте! Что вам принести?
+y | ¿Me pone un capuchino grande, por favor? | Можно мне большой капучино, пожалуйста?
+p | Claro. ¿Para tomar aquí o para llevar? | Конечно. Здесь или с собой?
+y | Para llevar, por favor. | С собой, пожалуйста.
+p | ¿Algo más? Hoy tenemos cruasanes recién hechos. | Что-нибудь ещё? Сегодня у нас свежие круассаны.
+y | No, gracias. Nada más. | Нет, спасибо. Это всё.
+p | Son cuatro cincuenta. ¿Con tarjeta o en efectivo? | С вас четыре пятьдесят. Картой или наличными?
+y | Con tarjeta. ¿Puedo pagar con el móvil? | Картой. Можно оплатить телефоном?
+p | Por supuesto. Acérquelo aquí. | Конечно. Приложите сюда.
+y | Gracias. ¡Que tenga un buen día! | Спасибо. Хорошего дня!
+
+## taxi | 🚕 | В такси до аэропорта | em_santa
+p | ¡Buenas! ¿Adónde vamos? | Добрый день! Куда едем?
+y | Al aeropuerto, por favor. A la terminal dos. | В аэропорт, пожалуйста. Второй терминал.
+p | Muy bien. ¿Tiene prisa? | Хорошо. Вы торопитесь?
+y | Un poco. Mi vuelo sale a las nueve. | Немного. Мой рейс в девять.
+p | No se preocupe, llegamos en treinta minutos. | Не волнуйтесь, доедем за тридцать минут.
+y | Genial. ¿Puede bajar un poco el aire acondicionado? | Отлично. Можете немного убавить кондиционер?
+p | Claro. ¿Así está mejor? | Конечно. Так лучше?
+y | Sí, mucho mejor, gracias. | Да, гораздо лучше, спасибо.
+p | Ya hemos llegado. Terminal dos. | Приехали. Второй терминал.
+y | Muchas gracias. Quédese con el cambio. | Большое спасибо. Сдачи не надо.
+
+## pharmacy | 💊 | В аптеке | em_santa
+p | Buenos días. ¿En qué le puedo ayudar? | Доброе утро. Чем могу помочь?
+y | Hola. Me duele la garganta. ¿Tiene algo para eso? | Здравствуйте. У меня болит горло. Есть что-нибудь от этого?
+p | ¿Tiene fiebre? | У вас есть температура?
+y | No. Solo me duele la garganta y tengo mocos. | Нет. Только горло болит и насморк.
+p | Entonces pruebe estas pastillas. Una cada tres horas. | Тогда попробуйте эти пастилки. По одной каждые три часа.
+y | ¿Necesito receta? | Нужен рецепт?
+p | No, no hace falta. | Нет, не нужен.
+y | Vale, me las llevo. ¿Cuánto cuestan? | Хорошо, возьму. Сколько они стоят?
+p | Son ocho cincuenta. | С вас восемь пятьдесят.
+y | Aquí tiene. Gracias por su ayuda. | Вот, держите. Спасибо за помощь.
+
+## meet | 👋 | Знакомство | em_alex
+p | Hola, creo que no nos conocemos. Soy Javier. | Привет, кажется, мы не знакомы. Я Хавьер.
+y | Encantado, Javier. Yo soy Max. | Приятно познакомиться, Хавьер. Я Макс.
+p | Igualmente. ¿De dónde eres? | Мне тоже. Откуда ты?
+y | Soy de Rusia, pero ahora vivo en Tiflis. | Я из России, но сейчас живу в Тбилиси.
+p | ¡Qué guay! ¿A qué te dedicas? | Как здорово! Чем занимаешься?
+y | Soy editor de vídeo. Trabajo en línea. | Я монтажёр видео. Работаю онлайн.
+p | Suena interesante. ¿Cuánto tiempo llevas aquí? | Звучит интересно. Давно ты здесь?
+y | Unos tres meses. Todavía no conozco bien la ciudad. | Около трёх месяцев. Я пока плохо знаю город.
+p | Si quieres, te enseño algunos sitios chulos. | Если хочешь, покажу тебе классные места.
+y | ¡Me encantaría! ¿Nos pasamos los números? | Было бы здорово! Обменяемся номерами?
+
+## doctor | 🩺 | У врача | em_alex
+p | Buenos días. ¿Qué le pasa? | Доброе утро. На что жалуетесь?
+y | Me duele la cabeza desde hace tres días. | У меня три дня болит голова.
+p | ¿Tiene algún otro síntoma? | Есть другие симптомы?
+y | Estoy cansado y no duermo bien. | Я чувствую усталость и плохо сплю.
+p | ¿Está tomando algún medicamento? | Вы принимаете какие-нибудь лекарства?
+y | Solo analgésicos, pero no me ayudan mucho. | Только обезболивающие, но они мало помогают.
+p | Voy a tomarle la tensión. Está un poco alta. | Давайте измерю давление. Немного высокое.
+y | ¿Es grave? | Это серьёзно?
+p | No mucho, pero debería descansar más. Vuelva dentro de una semana. | Не особо, но вам нужно больше отдыхать. Приходите через неделю.
+y | Muy bien. Gracias, doctor. | Хорошо. Спасибо, доктор.
+
+## hotel | 🏨 | Заселение в отель | em_santa
+p | Buenas tardes. Bienvenido a nuestro hotel. | Добрый вечер. Добро пожаловать в наш отель.
+y | Hola. Tengo una reserva para tres noches. | Здравствуйте. У меня бронь на три ночи.
+p | ¿Me deja su pasaporte, por favor? | Можно ваш паспорт, пожалуйста?
+y | Aquí tiene. ¿A qué hora es el desayuno? | Вот, пожалуйста. Во сколько завтрак?
+p | De siete a diez, en la primera planta. | С семи до десяти, на втором этаже.
+y | ¿Y cuál es la contraseña del wifi? | А какой пароль от вайфая?
+p | Está en la tarjeta, junto con la llave. | Он на карточке вместе с ключом.
+y | Perfecto. ¿A qué hora hay que dejar la habitación? | Отлично. Во сколько выезд?
+p | A las doce. ¿Le puedo ayudar en algo más? | В двенадцать. Чем-то ещё могу помочь?
+y | No, eso es todo. ¡Gracias! | Нет, это всё. Спасибо!
+
+## airport | ✈️ | Регистрация в аэропорту | em_alex
+p | Hola. ¿Adónde vuela hoy? | Здравствуйте. Куда летите сегодня?
+y | A Estambul. Aquí tiene mi pasaporte. | В Стамбул. Вот мой паспорт.
+p | Gracias. ¿Tiene equipaje para facturar? | Спасибо. У вас есть багаж для сдачи?
+y | Solo una maleta. Esta mochila es mi equipaje de mano. | Только один чемодан. Этот рюкзак — ручная кладь.
+p | ¿Puede poner la maleta en la báscula, por favor? | Поставьте, пожалуйста, чемодан на весы.
+y | Claro. ¿Me puede dar un asiento de ventanilla? | Конечно. Можно место у окна?
+p | A ver... Sí, el catorce A, junto a la ventanilla. | Сейчас посмотрю. Да, 14A, у окна.
+y | Perfecto. ¿Cuál es la puerta de embarque? | Отлично. Какой выход на посадку?
+p | La puerta doce. El embarque empieza a las diez y cuarto. | Выход двенадцать. Посадка начинается в десять пятнадцать.
+y | Gracias. Que tenga un buen día. | Спасибо. Хорошего дня.
+
+## client | 🎬 | Созвон с клиентом | em_alex
+p | ¡Hola! ¿Me oyes bien? | Привет! Меня хорошо слышно?
+y | Sí, te oigo. ¿Y tú a mí? | Да, слышу. А меня слышно?
+p | Sí, perfecto. Bueno, necesito clips cortos de mi pódcast. | Да, отлично. Итак, мне нужны короткие клипы из моего подкаста.
+y | Claro. ¿Cuántos clips necesitas por semana? | Конечно. Сколько клипов нужно в неделю?
+p | Unos diez. Cada uno de menos de un minuto. | Около десяти. Каждый короче минуты.
+y | Entendido. ¿Quieres subtítulos y música? | Понял. Нужны субтитры и музыка?
+p | Subtítulos seguro. La música, como tú veas. | Субтитры обязательно. Музыка на твоё усмотрение.
+y | Vale. ¿Me puedes mandar un ejemplo de un estilo que te guste? | Хорошо. Можешь прислать пример стиля, который тебе нравится?
+p | Claro, te mando un enlace después de la llamada. ¿Cuándo puedes empezar? | Конечно, пришлю ссылку после звонка. Когда сможешь начать?
+y | Puedo empezar mañana y mandarte el primer clip en dos días. | Могу начать завтра и прислать первый клип через два дня.
+
+## edits | 💼 | Правки от клиента | em_santa
+p | Hola, he visto el vídeo. ¡Ha quedado genial! | Привет, посмотрел видео. Получилось отлично!
+y | ¡Gracias! ¿Quieres algún cambio? | Спасибо! Нужно что-то поправить?
+p | Solo un par de cosas. ¿Puedes poner los subtítulos más grandes? | Совсем немного. Можешь сделать субтитры крупнее?
+y | Claro, sin problema. ¿Algo más? | Конечно, без проблем. Что-нибудь ещё?
+p | Y corta los primeros cinco segundos, por favor. | И, пожалуйста, вырежи первые пять секунд.
+y | Vale. Te mando la nueva versión en una hora. | Хорошо. Пришлю новую версию через час.
+p | Genial. Además, quiero encargar diez vídeos más. | Отлично. И ещё я хочу заказать десять видео.
+y | ¡Estupendo! ¿Te mando una nueva oferta? | Супер! Прислать тебе новое предложение?
+p | Sí, por favor. ¿Al mismo precio que antes? | Да, пожалуйста. По той же цене, что и раньше?
+y | Sí, al mismo precio. ¡Gracias por confiar en mí! | Да, по той же цене. Спасибо, что доверяешь мне!
+
+## home | 🏠 | Звонок хозяину квартиры | em_santa
+p | ¿Diga? | Алло?
+y | Hola, soy su inquilino del piso de la quinta planta. | Здравствуйте, это ваш жилец из квартиры на пятом этаже.
+p | ¡Ah, hola! ¿Va todo bien? | О, здравствуйте! Всё в порядке?
+y | No mucho. No hay agua caliente desde esta mañana. | Не совсем. С утра нет горячей воды.
+p | Vaya. ¿Ha mirado la caldera? | Ой. Вы проверяли бойлер?
+y | Sí, no funciona. Tiene una luz roja encendida. | Да, он не работает. На нём горит красная лампочка.
+p | Bueno, llamo a un fontanero. ¿Va a estar en casa mañana por la mañana? | Хорошо, я вызову сантехника. Вы будете дома завтра утром?
+y | Sí, estaré en casa hasta las doce. | Да, буду дома до двенадцати.
+p | Perfecto, irá sobre las diez. | Отлично, он придёт около десяти.
+y | Muchísimas gracias. | Большое спасибо.
+
+## shop | 🛒 | В магазине одежды | em_alex
+p | ¡Hola! ¿Busca algo en concreto? | Здравствуйте! Ищете что-то конкретное?
+y | Sí, busco una chaqueta de abrigo. | Да, я ищу тёплую куртку.
+p | ¿Qué talla usa? | Какой у вас размер?
+y | La M, creo. | Думаю, M.
+p | Aquí tiene algunas en la M. ¿Quiere probarse una? | Вот несколько размера M. Хотите примерить?
+y | Sí, por favor. ¿Dónde están los probadores? | Да, пожалуйста. Где примерочные?
+p | Allí mismo, a la izquierda. | Вон там, слева.
+y | Me queda un poco estrecha. ¿La tiene en L? | Немного тесновата. Есть размер L?
+p | Sí, aquí tiene. | Да, вот, пожалуйста.
+y | Esta me queda perfecta. Me la llevo. | Эта сидит идеально. Беру.
+
+## neighbor | ☀️ | Болтовня с соседом | em_santa
+p | ¡Buenos días! Hace un día precioso, ¿verdad? | Доброе утро! Чудесная погода сегодня, правда?
+y | ¡Sí, por fin sale el sol! | Да, наконец-то солнце!
+p | ¿Vas a correr otra vez? | Опять на пробежку?
+y | Sí, intento correr un día sí y otro no. | Да, стараюсь бегать через день.
+p | ¡Muy bien! ¿Dónde sueles correr? | Молодец! Где обычно бегаешь?
+y | En el parque junto al río. Se está muy bien allí. | В парке у реки. Там очень хорошо.
+p | A lo mejor me apunto algún día. | Может, как-нибудь присоединюсь.
+y | ¡Claro, por qué no! Normalmente salgo a las ocho. | Конечно, почему бы и нет! Обычно я выхожу в восемь.
+p | Me parece bien. ¡Hasta luego! | Отлично. До встречи!
+y | ¡Hasta luego! | Пока!

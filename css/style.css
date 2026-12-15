@@ -269,3 +269,7 @@ h1.brand .hat { display: none; position: absolute; left: -9px; top: -15px; width
 h1.brand .hat svg { display: block; width: 100%; height: auto; }
 body.holiday h1.brand .hat { display: block; }
 @media (prefers-reduced-motion: reduce) { #snow { display: none; } }
+
+/* Два языка (версия 1.9): кнопка с флагом рядом с серией дней */
+.top-r { display: flex; gap: 6px; align-items: center; }
+.lang-pill { background: var(--card); border: 1px solid var(--line); border-radius: 30px; padding: 6px 10px; font-weight: 700; font-size: 15px; white-space: nowrap; color: var(--text); }

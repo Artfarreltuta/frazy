@@ -1,4 +1,5 @@
-/* Фразы — карточки для английского.
+/* Фразы — карточки для английского и испанского.
+   Поле en в карточке — фраза на изучаемом языке (английском или испанском), так исторически.
    Всё хранится на устройстве (localStorage). Каждая запись прогресса
    хранит время изменения (u), чтобы позже включить синхронизацию с облаком
    и объединять прогресс без потерь: побеждает более свежая запись. */
@@ -21,12 +22,44 @@
     }
   };
 
-  const DEFAULT_SETTINGS = { newPerDay: 15, direction: 'ru-en', rate: 0.9, voiceURI: '', autoSpeak: true, neural: true, disabled: { lv2: true, lv3: true, lv4: true, lv5: true, lv6: true } };
+  const DEFAULT_SETTINGS = { lang: 'en', newPerDay: 15, direction: 'ru-en', rate: 0.9, voiceURI: '', autoSpeak: true, neural: true, disabled: { lv2: true, lv3: true, lv4: true, lv5: true, lv6: true } };
   let settings = Object.assign({}, DEFAULT_SETTINGS, store.get('settings', {}));
   let progress = store.get('progress', {});      // id -> { c: карточка FSRS, u: время изменения }
   let userDecks = store.get('userDecks', []);    // свои и загруженные колоды
   let daily = store.get('daily', {});            // дата -> { n: новых, r: повторений }
-  let starterDecks = [];
+  let starterDecks = [];  // колоды текущего языка
+  let allData = [];       // колоды всех языков
+
+  // ---------- Языки ----------
+  // Прогресс у языков общий по id карточек (у испанских id начинаются с es-), а уровень, свой голос,
+  // выключенные колоды и дневная статистика у каждого языка свои. Неактивный язык хранится в settings.other.
+  const LANGS = {
+    en: { flag: '🇬🇧', name: 'Английский', gen: 'английского', adv: 'по-английски', acc: 'английский', tts: 'en-US', re: /^en[-_]/i, loc: [/en[-_]us/i, /en[-_]gb/i],
+      add: 'How are you doing?', tip: 'Голос телефона можно сделать лучше: Настройки iPhone → Универсальный доступ → Устный контент → Голоса → Английский. Скачай Ava, Zoe или Evan с пометкой «улучшенное качество», потом закрой и снова открой приложение. Если голос не появился в списке, Safari его не видит, это ошибка iOS.' },
+    es: { flag: '🇪🇸', name: 'Испанский', gen: 'испанского', adv: 'по-испански', acc: 'испанский', tts: 'es-ES', re: /^es[-_]/i, loc: [/es[-_]es/i, /es[-_]mx/i],
+      add: '¿Qué tal estás?', tip: 'Голос телефона можно сделать лучше: Настройки iPhone → Универсальный доступ → Устный контент → Голоса → Испанский. Скачай голос с пометкой «улучшенное качество», например Mónica, потом закрой и снова открой приложение. На Android голоса ставятся в настройках синтеза речи.' }
+  };
+  const PER_LANG = ['level', 'curLv', 'disabled', 'voiceURI'];
+  function lang() { return LANGS[settings.lang] ? settings.lang : 'en'; }
+  function L() { return LANGS[lang()]; }
+  function ofLang(x) { return (x.lang || 'en') === lang(); }
+  function applyLangData() {
+    starterDecks = allData.filter(ofLang);
+    scenes = allScenes.filter(ofLang);
+    voices = []; loadVoices();
+  }
+  function switchLang(k) {
+    if (!LANGS[k] || k === lang()) return;
+    const other = Object.assign({}, settings.other || {});
+    const cur = {}; for (const f of PER_LANG) cur[f] = settings[f];
+    other[lang()] = cur;
+    const next = other[k] || {};
+    delete other[k];
+    for (const f of PER_LANG) settings[f] = next[f] !== undefined ? next[f] : (f === 'disabled' ? {} : f === 'voiceURI' ? '' : null);
+    settings.other = other; settings.lang = k;
+    saveSettings(); cloud.flush();
+    applyLangData();
+  }
 
   function saveSettings() { settings.u = new Date().toISOString(); store.set('settings', settings); cloud.schedule(); }
   function saveProgress() { store.set('progress', progress); cloud.schedule(); }
@@ -62,15 +95,16 @@
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-  function todayStats() { return daily[today()] || { n: 0, r: 0 }; }
+  function dk(k) { return lang() === 'en' ? k : lang() + ':' + k; } // ключ дня: у каждого языка своя статистика
+  function todayStats() { return daily[dk(today())] || { n: 0, r: 0 }; }
   function bumpToday(field) {
-    const k = today(); daily[k] = daily[k] || { n: 0, r: 0 }; daily[k][field]++; saveDaily();
+    const k = dk(today()); daily[k] = daily[k] || { n: 0, r: 0 }; daily[k][field]++; saveDaily();
   }
   function streak() {
     let count = 0; const d = new Date();
-    if (!daily[today()] || !daily[today()].r) d.setDate(d.getDate() - 1); // сегодня ещё не занимался — серия не сгорает
+    if (!daily[dk(today())] || !daily[dk(today())].r) d.setDate(d.getDate() - 1); // сегодня ещё не занимался — серия не сгорает
     for (;;) {
-      const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const k = dk(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
       if (daily[k] && daily[k].r > 0) { count++; d.setDate(d.getDate() - 1); } else break;
     }
     return count;
@@ -108,11 +142,11 @@
     doctor: '🩺', bank: '💳', airport: '✈️', hotel: '🏨', sport: '🏃', phone: '📞', upwork: '💼', plans: '📅', opinion: '💭', smalltalk: '☀️',
     lv1: '🌱', lv2: '🌿', lv3: '🌳', lv4: '🌲', lv5: '⛰️', lv6: '🏔️' };
   function deckEmoji(d) {
-    return DECK_EMOJI[d.id] || ({ tatoeba: '📚', user: '✍️', import: '📥' })[d.source] || '🗂️';
+    return DECK_EMOJI[d.id] || DECK_EMOJI[d.id.replace(/^es-/, '')] || ({ tatoeba: '📚', user: '✍️', import: '📥' })[d.source] || '🗂️';
   }
 
   // ---------- Колоды ----------
-  function allDecks() { return starterDecks.concat(userDecks); }
+  function allDecks() { return starterDecks.concat(userDecks.filter(ofLang)); }
   function isEnabled(deck) { return !settings.disabled[deck.id]; }
   // 1.7: главная кнопка ведёт по уровням (от выбранного и выше), темы (колоды по ситуациям) тренируются отдельно.
   function levelDecks() { return starterDecks.filter(d => d.level).sort((a, b) => a.level - b.level); }
@@ -156,7 +190,7 @@
   function voiceScore(v) {
     const q = voiceQuality(v);
     if (!q) return -1;
-    const loc = /en[-_]us/i.test(v.lang) ? 3 : /en[-_]gb/i.test(v.lang) ? 2 : 1;
+    const loc = L().loc[0].test(v.lang) ? 3 : L().loc[1].test(v.lang) ? 2 : 1;
     const n = NICE.findIndex(x => v.name.toLowerCase().startsWith(x));
     return q * 100 + loc * 10 + (n < 0 ? 0 : (NICE.length - n) / NICE.length * 9);
   }
@@ -165,7 +199,7 @@
     if (!('speechSynthesis' in window)) return;
     const seen = new Set();
     voices = speechSynthesis.getVoices()
-      .filter(v => /^en[-_]/i.test(v.lang) && !seen.has(v.voiceURI) && seen.add(v.voiceURI))
+      .filter(v => L().re.test(v.lang) && !seen.has(v.voiceURI) && seen.add(v.voiceURI))
       .filter(v => voiceScore(v) >= 0)
       .sort((a, b) => voiceScore(b) - voiceScore(a));
   }
@@ -201,7 +235,7 @@
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     const v = pickVoice();
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = L().tts;
     u.rate = settings.rate;
     speechSynthesis.speak(u);
   }
@@ -333,7 +367,9 @@
     render(
       h('div', { class: 'top' },
         brandTitle(),
-        h('span', { class: 'streak', title: 'Дней подряд' }, '🔥 ' + st + ' ' + plural(st, 'день', 'дня', 'дней'))),
+        h('div', { class: 'top-r' },
+          h('button', { class: 'lang-pill', 'aria-label': 'Язык: ' + L().name, onclick: () => showLangPicker(() => setTab('home'), { cancel: true }) }, L().flag + ' ' + lang().toUpperCase()),
+          h('span', { class: 'streak', title: 'Дней подряд' }, '🔥 ' + st + ' ' + plural(st, 'день', 'дня', 'дней')))),
       h('p', { class: 'muted' }, 'Скажи фразу вслух, потом проверь себя.'),
       hero,
       h('button', { class: 'wide-btn', onclick: viewThemes }, h('span', { class: 'wb-ico' }, '🗂️'),
@@ -425,7 +461,7 @@
       ? [h('div', { class: 'q' }, c.ru), c.note ? h('div', { class: 'note' }, '💡 ' + c.note) : null]
       : [h('div', { class: 'row' }, h('div', { class: 'q', style: 'flex:1' }, c.en), speakBtn(c))];
     const body = h('div', { class: 'grow' }, front);
-    const tapHint = h('div', { class: 'tap-hint' }, ruFirst ? 'Скажи по-английски вслух, потом нажми на карточку' : 'Скажи вслух, что это значит, потом нажми на карточку');
+    const tapHint = h('div', { class: 'tap-hint' }, ruFirst ? 'Скажи ' + L().adv + ' вслух, потом нажми на карточку' : 'Скажи вслух, что это значит, потом нажми на карточку');
     let opened = false;
     const open = () => { if (opened) return; opened = true; showAnswer(item, flash, body, tapHint, dock); };
     const flash = h('div', { class: 'flash', onclick: open },
@@ -590,25 +626,26 @@
   // ---------- Добавить свою фразу ----------
   const MY_DECK_ID = 'user-my';
   function myDeck() {
-    let d = userDecks.find(x => x.id === MY_DECK_ID);
-    if (!d) { d = { id: MY_DECK_ID, name: 'Мои фразы', desc: 'Фразы, которые ты добавил сам.', source: 'user', cards: [] }; userDecks.unshift(d); }
+    const myId = lang() === 'en' ? MY_DECK_ID : MY_DECK_ID + '-' + lang();
+    let d = userDecks.find(x => x.id === myId);
+    if (!d) { d = { id: myId, lang: lang(), name: 'Мои фразы', desc: 'Фразы, которые ты добавил сам.', source: 'user', cards: [] }; userDecks.unshift(d); }
     return d;
   }
   function viewAdd() {
-    const en = h('input', { type: 'text', placeholder: 'How are you doing?', autocapitalize: 'sentences' });
+    const en = h('input', { type: 'text', placeholder: L().add, autocapitalize: 'sentences' });
     const ru = h('input', { type: 'text', placeholder: 'Как у тебя дела?' });
     const note = h('textarea', { placeholder: 'Когда это говорят (необязательно)' });
     render(
       h('h1', null, 'Своя фраза'),
       h('p', { class: 'muted' }, 'Услышал фразу в видео или разговоре — добавь её сюда. Она попадёт в колоду «Мои фразы».'),
-      h('label', null, 'По-английски'), en,
+      h('label', null, L().adv[0].toUpperCase() + L().adv.slice(1)), en,
       h('div', { class: 'hint' }, h('button', { onclick: () => en.value.trim() && speak(en.value.trim()) }, icon('speak'), ' Послушать')),
       h('label', null, 'Перевод'), ru,
       h('label', null, 'Когда говорят'), note,
       h('p'),
       h('button', { class: 'btn-main', onclick: () => {
         const e = en.value.trim(), r = ru.value.trim();
-        if (!e || !r) { toast('Заполни английский и перевод'); return; }
+        if (!e || !r) { toast('Заполни фразу и перевод'); return; }
         const d = myDeck();
         d.cards.push({ id: 'u-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), en: e, ru: r, note: note.value.trim() });
         saveUserDecks();
@@ -655,7 +692,7 @@
   function importBox() {
     const file = h('input', { type: 'file', accept: '.txt,.tsv,.csv,text/plain,text/csv' });
     return h('div', { class: 'box' },
-      h('p', { class: 'muted small' }, 'Подходит текстовый файл, где в строке сначала английский, потом перевод, потом (необязательно) пояснение. Колонки разделены табуляцией, точкой с запятой или запятой. Например, выгрузка из Anki: «Файл → Экспорт → Записи в виде обычного текста». До ' + MAX_IMPORT + ' строк.'),
+      h('p', { class: 'muted small' }, 'Подходит текстовый файл, где в строке сначала фраза на изучаемом языке, потом перевод, потом (необязательно) пояснение. Колонки разделены табуляцией, точкой с запятой или запятой. Например, выгрузка из Anki: «Файл → Экспорт → Записи в виде обычного текста». До ' + MAX_IMPORT + ' строк.'),
       file,
       h('p'),
       h('button', { class: 'btn-main', onclick: async () => {
@@ -663,14 +700,14 @@
         if (!f) { toast('Выбери файл'); return; }
         if (f.size > 5 * 1024 * 1024) { toast('Файл больше 5 МБ. Возьми часть строк.'); return; }
         const rows = parseDeckFile(await f.text());
-        if (!rows.length) { toast('Не нашёл в файле пар «английский — перевод»'); return; }
+        if (!rows.length) { toast('Не нашёл в файле пар «фраза — перевод»'); return; }
         const name = f.name.replace(/\.[^.]+$/, '') || 'Загруженная колода';
         const id = 'imp-' + hashId(name + rows.length + rows[0].en);
         if (userDecks.some(d => d.id === id)) { toast('Эта колода уже загружена'); return; }
         const seen = new Set();
         const cards = rows.filter(r => { const k = r.en.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
           .map(r => ({ id: id + '-' + hashId(r.en.toLowerCase()), en: r.en, ru: r.ru, note: r.note }));
-        userDecks.push({ id, name, desc: 'Загружено из файла ' + f.name, source: 'import', cards });
+        userDecks.push({ id, lang: lang(), name, desc: 'Загружено из файла ' + f.name, source: 'import', cards });
         if (saveUserDecks() !== false) { toast('Загружено фраз: ' + cards.length); setTab('decks'); }
       } }, 'Загрузить'));
   }
@@ -689,8 +726,8 @@
     const newSel = h('select', { onchange: (e) => { settings.newPerDay = +e.target.value; saveSettings(); toast('Сохранено'); } },
       [5, 10, 15, 20, 30, 50].map(n => h('option', { value: n, selected: settings.newPerDay === n }, n + ' в день')));
     const dirSel = h('select', { onchange: (e) => { settings.direction = e.target.value; saveSettings(); toast('Сохранено'); } },
-      h('option', { value: 'ru-en', selected: settings.direction === 'ru-en' }, 'Вижу русский → говорю английский'),
-      h('option', { value: 'en-ru', selected: settings.direction === 'en-ru' }, 'Слышу английский → понимаю'));
+      h('option', { value: 'ru-en', selected: settings.direction === 'ru-en' }, 'Вижу русский → говорю ' + L().acc),
+      h('option', { value: 'en-ru', selected: settings.direction === 'en-ru' }, 'Слышу ' + L().acc + ' → понимаю'));
     const rateLabel = h('span', null, settings.rate.toFixed(2));
     const rate = h('input', { type: 'range', min: 0.5, max: 1.2, step: 0.05, value: settings.rate,
       oninput: (e) => { settings.rate = +e.target.value; rateLabel.textContent = settings.rate.toFixed(2); },
@@ -706,7 +743,9 @@
 
       h('h2', null, 'Тренировка'),
       h('div', { class: 'box' },
-        h('label', { style: 'margin-top:0' }, 'Мой уровень'),
+        h('label', { style: 'margin-top:0' }, 'Язык'),
+        h('button', { onclick: () => showLangPicker(() => viewSettings(), { cancel: true }) }, L().flag + ' ' + L().name, ' · изменить'),
+        h('label', null, 'Мой уровень'),
         h('button', { onclick: () => showLevel(() => viewSettings(), { cancel: true }) }, levelName(settings.level), ' · изменить'),
         h('label', null, 'Новых фраз в день'), newSel,
         h('label', null, 'Как тренироваться'), dirSel),
@@ -722,7 +761,7 @@
         h('label', null, 'Голос телефона (для своих фраз)'), voiceSel,
         h('p'),
         h('button', { class: 'btn-main', onclick: () => speak(sampleCard()) }, icon('speak'), ' Проверить голос'),
-        h('div', { class: 'tip' }, 'Голос телефона можно сделать лучше: Настройки iPhone → Универсальный доступ → Устный контент → Голоса → Английский. Скачай Ava, Zoe или Evan с пометкой «улучшенное качество», потом закрой и снова открой приложение. Если голос не появился в списке, Safari его не видит, это ошибка iOS.')),
+        h('div', { class: 'tip' }, L().tip)),
 
       h('h2', null, 'Оформление'),
       h('div', { class: 'box' },
@@ -849,8 +888,11 @@
     buckets.forEach((b, i) => { out['p' + i] = JSON.stringify(b); });
     const decks = chunk(JSON.stringify(userDecks), 4000);
     decks.forEach((s, i) => { out['d' + i] = s; });
-    const days = Object.keys(daily).sort().slice(-400); const y = {}; for (const k of days) y[k] = daily[k];
-    out.s = JSON.stringify({ s: settings, y });
+    // настройки и статистика дней лежат в одном значении (до 4096 знаков): берём самые свежие дни, пока влезают
+    const days = Object.keys(daily).sort((a, b) => b.slice(-10).localeCompare(a.slice(-10))); const y = {};
+    let sv = JSON.stringify({ s: settings, y });
+    for (const k of days) { y[k] = daily[k]; const t = JSON.stringify({ s: settings, y }); if (t.length > 3900) { delete y[k]; break; } sv = t; }
+    out.s = sv;
     out.m = JSON.stringify({ v: 1, pb: n, dn: decks.length });
     return out;
   }
@@ -912,9 +954,9 @@
   }
 
   // ---------- Запуск ----------
-  const APP_VERSION = '1.8.0';
+  const APP_VERSION = '1.9.0';
   // ---------- Сценки-диалоги ----------
-  let scenes = [];
+  let scenes = [], allScenes = [];
   let sceneRun = 0; // номер текущего проигрывания: старые колбэки по нему понимают, что их отменили
   function stopSceneAudio() {
     sceneRun++;
@@ -930,7 +972,7 @@
       if (!('speechSynthesis' in window)) { setTimeout(end, 1500); return; }
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(ln.en);
-      const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+      const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = L().tts;
       u.rate = settings.rate; u.onend = end; u.onerror = end;
       speechSynthesis.speak(u);
       setTimeout(end, 2000 + ln.en.length * 120); // запасной таймер, если onend не придёт
@@ -1084,7 +1126,8 @@
   const CONTR = [[/\bcan't\b/g, 'can not'], [/\bcannot\b/g, 'can not'], [/\bwon't\b/g, 'will not'], [/\bshan't\b/g, 'shall not'],
     [/n't\b/g, ' not'], [/'m\b/g, ' am'], [/'re\b/g, ' are'], [/'ll\b/g, ' will'], [/'ve\b/g, ' have']];
   function dictNorm(s) {
-    s = String(s).toLowerCase().replace(/[‘’ʼ`´]/g, "'").replace(/[^a-z0-9' ]+/g, ' ');
+    // ударения и ñ не обязательны: «cafe» засчитывается как «café», «manana» как «mañana»
+    s = String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[‘’ʼ`´]/g, "'").replace(/[^a-z0-9' ]+/g, ' ');
     for (const [re, to] of CONTR) s = s.replace(re, to);
     return s.split(/\s+/).map(w => w.replace(/^'+|'+$/g, '')).filter(Boolean);
   }
@@ -1177,7 +1220,7 @@
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); check(); } });
     render(header,
       h('div', { class: 'dict' },
-        h('p', { class: 'muted' }, 'Послушай фразу и напиши её по-английски.'),
+        h('p', { class: 'muted' }, 'Послушай фразу и напиши её ' + L().adv + '.'),
         h('div', { class: 'row dict-play' },
           h('button', { class: 'btn-main', onclick: () => speak(c) }, icon('speak'), ' Ещё раз'),
           h('button', { onclick: () => speak(c, 0.7) }, '🐢 Медленно')),
@@ -1199,6 +1242,11 @@
   // ---------- Инструкция и «Что нового» ----------
   // При каждой новой функции добавляй запись в начало WHATS_NEW и поднимай APP_VERSION (см. CLAUDE.md).
   const WHATS_NEW = [
+    { v: '1.9.0', items: [
+      'Новый язык: испанский! Переключить язык можно кнопкой с флагом справа вверху на главной или в Настройках.',
+      'Всё как в английском: 6 уровней примерно от A1 до C2, 18 тем, 12 сценок-диалогов и диктант. Фразы читает нейросетевой голос.',
+      'У каждого языка свой прогресс, свой уровень и своя серия дней. Английский прогресс никуда не делся.'
+    ] },
     { v: '1.8.0', items: [
       'Зимнее оформление: на фоне тихо падают снежинки, а до 15 января над названием новогодняя шапка. Потом шапка уйдёт сама, снежинки останутся до конца февраля.',
       'Во время тренировки снежинок нет, чтобы не отвлекали. Выключить их можно в Настройках → «Оформление».'
@@ -1236,8 +1284,8 @@
     ] }
   ];
   const INTRO = [
-    { e: '👋', t: 'Привет! Это «Фразы»', p: ['Здесь учат английский целыми фразами, которые нужны в жизни: в кафе, в такси, у врача, в разговоре с клиентом.', 'Каждый день: немного новых фраз и повторение старых. Хватает 10–15 минут.'] },
-    { e: '🗣️', t: 'Как заниматься', p: ['Видишь фразу по-русски. Скажи её вслух по-английски, даже если не уверен.', 'Нажми на карточку, сравни с ответом и послушай голос. Повтори фразу вслух вслед за ним.'] },
+    { e: '👋', t: 'Привет! Это «Фразы»', p: ['Здесь учат английский или испанский целыми фразами, которые нужны в жизни: в кафе, в такси, у врача, в разговоре с клиентом.', 'Каждый день: немного новых фраз и повторение старых. Хватает 10–15 минут.'] },
+    { e: '🗣️', t: 'Как заниматься', p: ['Видишь фразу по-русски. Скажи её вслух на изучаемом языке, даже если не уверен.', 'Нажми на карточку, сравни с ответом и послушай голос. Повтори фразу вслух вслед за ним.'] },
     { e: '✅', t: 'Честно оцени себя', p: ['«Снова»: не вспомнил. «Трудно»: вспомнил с трудом. «Хорошо»: вспомнил. «Легко»: сразу.', 'По оценке приложение само решает, когда показать фразу снова: трудные чаще, лёгкие реже.'] },
     { e: '🗂️', t: 'Уровни и темы', p: ['Главная кнопка ведёт по уровням: с выбранного и выше, следующий открывается сам. В «Темы» тренируешь фразы для ситуаций: кафе, такси, работа.', 'Ещё на главной: «Диктант» (слушаешь фразу и пишешь её) и «Сценки» (диалоги, где ты отвечаешь вслух). Во вкладке «Добавить» можно записать свои фразы.'] },
     { e: '☁️', t: 'Прогресс сохраняется', p: ['В Телеграме прогресс хранится в твоём аккаунте: можно удалить чат с ботом, вернуться и продолжить.', 'В браузере прогресс живёт на этом устройстве. Резервную копию можно сохранить в «Настройках».'] }
@@ -1296,7 +1344,7 @@
     opts = opts || {};
     const done = () => { closeModal(); if (onDone) onDone(); };
     modal([
-      h('div', { class: 'm-emoji' }, '🎯'), h('h2', null, 'Какой у тебя уровень английского?'),
+      h('div', { class: 'm-emoji' }, '🎯'), h('h2', null, 'Какой у тебя уровень ' + L().gen + '?'),
       h('p', { class: 'muted' }, 'Главная кнопка поведёт по фразам с этого уровня и выше, следующий уровень откроется сам. Фразы, которые ты уже учишь, продолжат повторяться.'),
       LEVELS.map(L => h('button', { class: 'lvl-opt' + (settings.level === L.k ? ' on' : ''), onclick: () => {
         applyLevel(L); toast('Уровень: ' + L.t); done();
@@ -1306,11 +1354,25 @@
       opts.cancel ? h('button', { class: 'btn-ghost', onclick: () => { closeModal(); } }, 'Отмена') : null
     ]);
   }
+  function showLangPicker(onDone, opts) {
+    opts = opts || {};
+    modal([
+      h('div', { class: 'm-emoji' }, '🌍'), h('h2', null, 'Какой язык учим?'),
+      h('p', { class: 'muted' }, 'У каждого языка свой прогресс, уровень и серия дней. Переключаться можно в любой момент кнопкой с флагом на главной.'),
+      Object.keys(LANGS).map(k => h('button', { class: 'lvl-opt' + (lang() === k ? ' on' : ''), onclick: () => {
+        const changed = k !== lang();
+        switchLang(k); closeModal();
+        if (changed) toast(LANGS[k].flag + ' ' + LANGS[k].name);
+        if (!settings.level) showLevel(onDone); else if (onDone) onDone();
+      } }, h('b', null, LANGS[k].flag + ' ' + LANGS[k].name), h('small', null, k === 'en' ? 'Фразы для жизни и работы, 6 уровней' : 'Фразы для жизни и поездок, 6 уровней'))),
+      opts.cancel ? h('button', { class: 'btn-ghost', onclick: () => closeModal() }, 'Отмена') : null
+    ]);
+  }
   function maybeShowGuide() {
     const latest = WHATS_NEW.length ? WHATS_NEW[0].v : APP_VERSION;
     const mark = () => { settings.intro = 1; settings.seenNews = latest; saveSettings(); };
     const refresh = () => setTab('home');
-    if (!settings.intro) { showIntro(() => { mark(); showLevel(refresh); }); return; }
+    if (!settings.intro) { showIntro(() => { mark(); showLangPicker(refresh); }); return; }
     const askLevel = () => { if (!settings.level) showLevel(refresh); };
     if (verNum(settings.seenNews) < verNum(latest)) showNews(settings.seenNews || '1.2.0', () => { mark(); askLevel(); });
     else askLevel();
@@ -1357,11 +1419,13 @@
   async function boot() {
     if (await checkUpdate()) return;
     const tgReady = setupTelegram();
-    try { scenes = (await (await fetch('data/scenes.json', { cache: 'no-cache' })).json()).scenes || []; } catch (e) { scenes = []; }
-    for (const file of ['data/starter.json', 'data/tatoeba.json', 'data/advanced.json']) {
+    for (const file of ['data/scenes.json', 'data/es/scenes.json']) {
+      try { allScenes = allScenes.concat((await (await fetch(file, { cache: 'no-cache' })).json()).scenes || []); } catch (e) { /* без сценок */ }
+    }
+    for (const file of ['data/starter.json', 'data/tatoeba.json', 'data/advanced.json', 'data/es/starter.json', 'data/es/levels.json']) {
       try {
         const res = await fetch(file, { cache: 'no-cache' });
-        starterDecks = starterDecks.concat((await res.json()).decks);
+        allData = allData.concat((await res.json()).decks);
       } catch (e) {
         toast('Не удалось загрузить ' + file);
       }
@@ -1369,6 +1433,7 @@
     const tg = await Promise.race([tgReady, new Promise(r => setTimeout(() => r(null), 5000))]);
     try { await Promise.race([cloudLoad(tg), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000))]); }
     catch (e) { if (tg) toast('Не удалось связаться с облаком Телеграма, прогресс пока только на устройстве'); }
+    applyLangData();
     migrateLevels();
     migrateAdvanced();
     setTab('home');
